@@ -1,0 +1,197 @@
+import React from 'react';
+import Link from 'next/link';
+import { notFound, redirect } from 'next/navigation';
+import { ShieldCheck, ArrowLeft, ExternalLink } from 'lucide-react';
+import { getCurrentUser } from '@/lib/auth';
+import { prisma } from '@/lib/prisma';
+import { generateVerificationQrSvg } from '@/services/certificate.service';
+import { getDeviceProvenance } from '@/services/provenance.service';
+import { AppShell } from '@/components/AppShell';
+import { PrintButton } from '@/components/PrintButton';
+import { CertificateStatusBadge, formatMoney } from '@/components/StatusBadge';
+import { OwnershipTimeline } from '@/components/OwnershipTimeline';
+
+export default async function CertificateShowPage({
+  params,
+}: {
+  params: Promise<{ id: string }>;
+}) {
+  const user = await getCurrentUser();
+  if (!user) redirect('/login');
+
+  const { id } = await params;
+  const cert = await prisma.certificate.findUnique({
+    where: { id },
+    include: {
+      transaction: {
+        include: {
+          seller: { select: { id: true, name: true, email: true } },
+          buyer: { select: { id: true, name: true, email: true } },
+          device: { include: { accessories: true, evidence: true } },
+        },
+      },
+    },
+  });
+
+  if (!cert) notFound();
+  if (cert.transaction.sellerId !== user.id && cert.transaction.buyerId !== user.id) {
+    redirect('/certificates');
+  }
+
+  const { qrCodeSvg, verifyUrl } = await generateVerificationQrSvg(cert.verificationToken);
+  const provenance = cert.transaction.device
+    ? await getDeviceProvenance(
+        cert.transaction.device.serialNumber,
+        cert.transaction.device.imei
+      )
+    : null;
+
+  return (
+    <AppShell user={user}>
+      <div className="max-w-4xl mx-auto space-y-6">
+        {/* Top Action Bar */}
+        <div className="no-print flex flex-wrap items-center justify-between gap-3">
+          <Link
+            href="/certificates"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600"
+          >
+            <ArrowLeft className="w-4 h-4" /> Back to Certificates
+          </Link>
+          <div className="flex items-center gap-2">
+            <Link
+              href={`/verify/${encodeURIComponent(cert.verificationToken)}`}
+              target="_blank"
+              className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+            >
+              Public Verification <ExternalLink className="w-4 h-4" />
+            </Link>
+            <PrintButton />
+          </div>
+        </div>
+
+        {/* Printable Official Certificate */}
+        <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-10">
+          <div className="rounded-2xl border-4 border-double border-slate-300 p-6 sm:p-8 space-y-6">
+            <div className="text-center space-y-2">
+              <div className="w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 border-2 border-indigo-200 inline-flex items-center justify-center">
+                <ShieldCheck className="w-7 h-7" />
+              </div>
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">
+                TrustChain Cryptographic Verification Network
+              </p>
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
+                Certificate of Ownership &amp; Chain of Custody
+              </h1>
+              <div className="pt-1">
+                <CertificateStatusBadge status={cert.status} />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs">
+              <div>
+                <span className="text-slate-500 block">Certificate Number</span>
+                <strong className="font-mono text-indigo-700 text-sm">
+                  {cert.certificateNumber}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Issued Timestamp</span>
+                <strong className="text-slate-900">
+                  {new Date(cert.issuedAt).toUTCString()}
+                </strong>
+              </div>
+              <div>
+                <span className="text-slate-500 block">Transaction Code</span>
+                <strong className="font-mono text-slate-900">
+                  {cert.transaction.transactionCode}
+                </strong>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
+              <div className="rounded-xl border border-slate-200 p-4">
+                <span className="text-xs font-semibold text-slate-500">Transferor / Seller</span>
+                <div className="font-bold text-slate-900 text-base">
+                  {cert.transaction.seller.name}
+                </div>
+                <div className="text-xs text-slate-500">{cert.transaction.seller.email}</div>
+              </div>
+              <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4">
+                <span className="text-xs font-semibold text-indigo-700">
+                  Verified Acquirer / Owner
+                </span>
+                <div className="font-bold text-slate-900 text-base">
+                  {cert.transaction.buyer.name}
+                </div>
+                <div className="text-xs text-slate-500">{cert.transaction.buyer.email}</div>
+              </div>
+            </div>
+
+            {cert.transaction.device && (
+              <div className="space-y-3">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1.5">
+                  Hardware Specification
+                </h2>
+                <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
+                  <div>
+                    <span className="text-xs text-slate-500 block">Device</span>
+                    <strong className="text-slate-900">
+                      {cert.transaction.device.brand} {cert.transaction.device.model}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-500 block">Agreed Value</span>
+                    <strong className="text-emerald-700">
+                      {formatMoney(cert.transaction.device.agreedPriceCents)}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-500 block">Serial Number</span>
+                    <strong className="font-mono text-slate-900">
+                      {cert.transaction.device.serialNumber || 'N/A'}
+                    </strong>
+                  </div>
+                  <div>
+                    <span className="text-xs text-slate-500 block">IMEI</span>
+                    <strong className="font-mono text-slate-900">
+                      {cert.transaction.device.imei || 'N/A'}
+                    </strong>
+                  </div>
+                </div>
+              </div>
+            )}
+
+            {/* Real Scannable QR Code + HMAC Seal */}
+            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-6">
+              <div className="space-y-1.5 text-xs max-w-md">
+                <div className="font-bold text-slate-900">HMAC-SHA256 Digital Seal</div>
+                <div className="font-mono text-[11px] text-slate-600 break-all">
+                  {cert.signature}
+                </div>
+                <div className="text-slate-500 pt-1">
+                  Scan QR code or visit <span className="font-mono text-indigo-700">{verifyUrl}</span> to independently verify authenticity and stolen status.
+                </div>
+              </div>
+              <div className="shrink-0 p-2 rounded-xl border border-slate-200 bg-white text-center">
+                <div
+                  className="w-[120px] h-[120px] [&>svg]:w-full [&>svg]:h-full"
+                  dangerouslySetInnerHTML={{ __html: qrCodeSvg }}
+                />
+                <span className="text-[10px] font-bold tracking-wider text-slate-500 uppercase">
+                  Scan to Verify
+                </span>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        {/* Provenance Timeline */}
+        {provenance && (
+          <div className="no-print">
+            <OwnershipTimeline provenance={provenance} />
+          </div>
+        )}
+      </div>
+    </AppShell>
+  );
+}

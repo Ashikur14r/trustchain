@@ -1,0 +1,198 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "sqlite"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id                   String        @id @default(cuid())
+  name                 String
+  email                String        @unique
+  passwordHash         String
+  twoFactorEnabled     Boolean       @default(false)
+  twoFactorSecretEnc   String?
+  twoFactorRecoveryEnc String?
+  twoFactorLastSlice   Int?
+  createdAt            DateTime      @default(now())
+  updatedAt            DateTime      @updatedAt
+
+  sessions             Session[]
+  soldTransactions     Transaction[] @relation("SellerTransactions")
+  boughtTransactions   Transaction[] @relation("BuyerTransactions")
+  uploadedEvidence     Evidence[]    @relation("UploadedEvidence")
+  flaggedDevices       Device[]      @relation("FlaggedDevices")
+  revokedCertificates  Certificate[] @relation("RevokedCertificates")
+  openedDisputes       Dispute[]     @relation("OpenedDisputes")
+  resolvedDisputes     Dispute[]     @relation("ResolvedDisputes")
+  auditLogs            AuditLog[]
+}
+
+model Session {
+  id        String   @id @default(cuid())
+  tokenHash String   @unique
+  userId    String
+  ipAddress String?
+  userAgent String?
+  expiresAt DateTime
+  createdAt DateTime @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId])
+  @@index([expiresAt])
+}
+
+model Transaction {
+  id                    String    @id @default(cuid())
+  transactionCode       String    @unique
+  sellerId              String
+  buyerId               String
+  status                String    @default("PENDING") // PENDING | CONFIRMED | CANCELLED | DISPUTED
+  sellerNotes           String?
+  buyerNotes            String?
+  cancelReason          String?
+  confirmedAt           DateTime?
+  cancelledAt           DateTime?
+  disputedAt            DateTime?
+  previousTransactionId String?
+  previousChainHash     String?
+  chainHash             String
+  createdAt             DateTime  @default(now())
+  updatedAt             DateTime  @updatedAt
+
+  seller              User          @relation("SellerTransactions", fields: [sellerId], references: [id], onDelete: Cascade)
+  buyer               User          @relation("BuyerTransactions", fields: [buyerId], references: [id], onDelete: Cascade)
+  previousTransaction Transaction?  @relation("OwnershipChain", fields: [previousTransactionId], references: [id], onDelete: SetNull)
+  nextTransactions    Transaction[] @relation("OwnershipChain")
+  device              Device?
+  certificate         Certificate?
+  disputes            Dispute[]
+
+  @@index([sellerId, status])
+  @@index([buyerId, status])
+  @@index([status])
+  @@index([previousTransactionId])
+}
+
+model Device {
+  id                   String    @id @default(cuid())
+  transactionId        String    @unique
+  deviceType           String
+  brand                String
+  model                String
+  serialNumber         String?
+  normalizedSerial     String?
+  imei                 String?
+  normalizedImei       String?
+  conditionDescription String
+  agreedPriceCents     Int
+  flagStatus           String    @default("NONE") // NONE | DISPUTED | STOLEN | TAMPERED
+  flagReason           String?
+  flaggedByUserId      String?
+  flaggedAt            DateTime?
+  createdAt            DateTime  @default(now())
+  updatedAt            DateTime  @updatedAt
+
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  flaggedByUser User?       @relation("FlaggedDevices", fields: [flaggedByUserId], references: [id], onDelete: SetNull)
+  accessories   Accessory[]
+  evidence      Evidence[]
+
+  @@index([normalizedSerial])
+  @@index([normalizedImei])
+  @@index([flagStatus])
+}
+
+model Accessory {
+  id        String   @id @default(cuid())
+  deviceId  String
+  name      String
+  condition String   @default("Good")
+  createdAt DateTime @default(now())
+
+  device Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+}
+
+model Evidence {
+  id               String   @id @default(cuid())
+  deviceId         String
+  uploadedByUserId String
+  filePath         String
+  fileName         String
+  mimeType         String
+  fileSize         Int
+  evidenceType     String   @default("condition")
+  description      String?
+  fileHash         String
+  createdAt        DateTime @default(now())
+
+  device         Device @relation(fields: [deviceId], references: [id], onDelete: Cascade)
+  uploadedByUser User   @relation("UploadedEvidence", fields: [uploadedByUserId], references: [id], onDelete: Cascade)
+
+  @@index([deviceId])
+  @@index([fileHash])
+}
+
+model Certificate {
+  id                String    @id @default(cuid())
+  transactionId     String    @unique
+  certificateNumber String    @unique
+  verificationToken String    @unique
+  status            String    @default("ACTIVE") // ACTIVE | DISPUTED | REVOKED
+  payloadHash       String
+  signature         String
+  issuedAt          DateTime  @default(now())
+  revokedAt         DateTime?
+  revocationReason  String?
+  revokedByUserId   String?
+  createdAt         DateTime  @default(now())
+  updatedAt         DateTime  @updatedAt
+
+  transaction   Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  revokedByUser User?       @relation("RevokedCertificates", fields: [revokedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([status])
+}
+
+model Dispute {
+  id               String    @id @default(cuid())
+  transactionId    String
+  openedByUserId   String
+  type             String    @default("DISPUTED") // DISPUTED | STOLEN | TAMPERED
+  status           String    @default("OPEN") // OPEN | RESOLVED | DISMISSED
+  reason           String
+  resolutionNotes  String?
+  resolvedByUserId String?
+  resolvedAt       DateTime?
+  createdAt        DateTime  @default(now())
+  updatedAt        DateTime  @updatedAt
+
+  transaction    Transaction @relation(fields: [transactionId], references: [id], onDelete: Cascade)
+  openedByUser   User        @relation("OpenedDisputes", fields: [openedByUserId], references: [id], onDelete: Cascade)
+  resolvedByUser User?       @relation("ResolvedDisputes", fields: [resolvedByUserId], references: [id], onDelete: SetNull)
+
+  @@index([transactionId, status])
+}
+
+model AuditLog {
+  id         String   @id @default(cuid())
+  userId     String?
+  entityType String
+  entityId   String
+  action     String
+  metadata   String   @default("{}")
+  ipAddress  String?
+  userAgent  String?
+  createdAt  DateTime @default(now())
+
+  user User? @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([entityType, entityId])
+  @@index([action])
+  @@index([createdAt])
+}

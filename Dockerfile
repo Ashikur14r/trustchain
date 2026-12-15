@@ -1,27 +1,31 @@
-FROM node:22-alpine AS frontend
+FROM node:22-alpine AS base
 WORKDIR /app
-COPY package.json package-lock.json ./
+
+FROM base AS deps
+COPY package.json package-lock.json* ./
 RUN npm ci
+
+FROM base AS builder
+ARG DB_PROVIDER=postgresql
+COPY --from=deps /app/node_modules ./node_modules
 COPY . .
-RUN npm run build
+RUN if [ "$DB_PROVIDER" = "postgresql" ]; then \
+      sed -i 's/provider = "sqlite"/provider = "postgresql"/' prisma/schema.prisma; \
+    fi && npx prisma generate && npm run build
 
-FROM serversideup/php:8.3-fpm-nginx AS vendor
-USER root
-WORKDIR /var/www/html
-COPY composer.json composer.lock ./
-RUN composer install --no-dev --no-interaction --no-progress --prefer-dist --no-scripts
-COPY . .
-RUN composer dump-autoload --no-dev --optimize
+FROM base AS runner
+ENV NODE_ENV=production
+ENV PORT=3000
+ENV HOSTNAME=0.0.0.0
+RUN addgroup --system --gid 1001 nodejs && adduser --system --uid 1001 nextjs
 
-FROM serversideup/php:8.3-fpm-nginx
-WORKDIR /var/www/html
-COPY --from=vendor --chown=www-data:www-data /var/www/html /var/www/html
-COPY --from=frontend --chown=www-data:www-data /app/public/build /var/www/html/public/build
+COPY --from=builder --chown=nextjs:nodejs /app/public ./public
+COPY --from=builder --chown=nextjs:nodejs /app/.next/standalone ./
+COPY --from=builder --chown=nextjs:nodejs /app/.next/static ./.next/static
+COPY --from=builder --chown=nextjs:nodejs /app/prisma ./prisma
 
-ENV PORT=8080 \
-    NGINX_HTTP_PORT=8080 \
-    NGINX_WEBROOT=/var/www/html/public \
-    PHP_OPCACHE_ENABLE=1 \
-    AUTORUN_ENABLED=true \
-    AUTORUN_LARAVEL_MIGRATION=true
+RUN mkdir -p /app/storage/evidence && chown -R nextjs:nodejs /app/storage
+USER nextjs
 
+EXPOSE 3000
+CMD ["node", "server.js"]
