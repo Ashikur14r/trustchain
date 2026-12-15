@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 export function getAppSecret(): Buffer {
-  const secret = process.env.APP_SECRET;
+  const secret = process.env.APP_SECRET || process.env.APP_KEY;
   if (!secret || secret.length < 32) {
     if (process.env.NODE_ENV === 'production') {
       throw new Error('APP_SECRET must be set to at least 32 characters in production.');
