@@ -3,6 +3,7 @@ import {
   decryptSecret,
   encryptSecret,
   hashPassword,
+  randomHex,
   sha256,
   verifyPassword,
 } from '@/lib/crypto';
@@ -53,6 +54,72 @@ export async function authenticatePassword(email: string, password: string) {
     throw new DomainError('Invalid email or password.', 401, 'INVALID_CREDENTIALS');
   }
   return user;
+}
+
+export async function findOrCreateGoogleUser(params: {
+  googleId: string;
+  email: string;
+  name: string;
+  emailVerified: boolean;
+  context?: AuditContext;
+}) {
+  if (!params.emailVerified) {
+    throw new DomainError(
+      'Your Google account email must be verified before signing in.',
+      403,
+      'GOOGLE_EMAIL_UNVERIFIED'
+    );
+  }
+
+  const email = params.email.trim().toLowerCase();
+  const googleId = params.googleId.trim();
+
+  // 1. Existing user already linked to this Google account
+  const byGoogleId = await prisma.user.findFirst({ where: { googleId } });
+  if (byGoogleId) {
+    await recordAudit({
+      entityType: 'USER',
+      entityId: byGoogleId.id,
+      action: 'auth.google_login',
+      context: { ...params.context, userId: byGoogleId.id },
+    });
+    return byGoogleId;
+  }
+
+  // 2. Existing user with matching verified email -> link Google ID
+  const byEmail = await prisma.user.findUnique({ where: { email } });
+  if (byEmail) {
+    const linked = await prisma.user.update({
+      where: { id: byEmail.id },
+      data: { googleId },
+    });
+    await recordAudit({
+      entityType: 'USER',
+      entityId: linked.id,
+      action: 'auth.google_linked',
+      context: { ...params.context, userId: linked.id },
+    });
+    return linked;
+  }
+
+  // 3. New user -> create with an unguessable random password hash
+  const created = await prisma.user.create({
+    data: {
+      name: params.name.trim().slice(0, 80) || email.split('@')[0] || 'TrustChain User',
+      email,
+      googleId,
+      passwordHash: hashPassword(randomHex(32)),
+    },
+  });
+
+  await recordAudit({
+    entityType: 'USER',
+    entityId: created.id,
+    action: 'user.registered_google',
+    context: { ...params.context, userId: created.id },
+  });
+
+  return created;
 }
 
 export async function beginTwoFactorSetup(userId: string) {

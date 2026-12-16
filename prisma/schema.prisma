@@ -11,6 +11,7 @@ model User {
   id                   String        @id @default(cuid())
   name                 String
   email                String        @unique
+  googleId             String?
   passwordHash         String
   twoFactorEnabled     Boolean       @default(false)
   twoFactorSecretEnc   String?
@@ -28,6 +29,8 @@ model User {
   openedDisputes       Dispute[]     @relation("OpenedDisputes")
   resolvedDisputes     Dispute[]     @relation("ResolvedDisputes")
   auditLogs            AuditLog[]
+
+  @@index([googleId])
 }
 
 model Session {

@@ -14,7 +14,9 @@ import {
   PlusCircle,
   Menu,
   X,
+  Sparkles,
 } from 'lucide-react';
+import { DEMO_PERSONAS, isDemoEmail, type DemoPersonaKey } from '@/lib/demo';
 
 interface AppShellProps {
   user: { id: string; name: string; email: string; twoFactorEnabled: boolean };
@@ -33,11 +35,30 @@ export function AppShell({ user, children }: AppShellProps) {
   const pathname = usePathname();
   const router = useRouter();
   const [mobileOpen, setMobileOpen] = useState(false);
+  const [switchingPersona, setSwitchingPersona] = useState<DemoPersonaKey | null>(null);
+  const isDemo = isDemoEmail(user.email);
 
   async function handleLogout() {
     await fetch('/api/auth/logout', { method: 'POST' });
-    router.push('/login');
+    router.push(isDemo ? '/' : '/login');
     router.refresh();
+  }
+
+  async function handleSwitchPersona(persona: DemoPersonaKey) {
+    if (switchingPersona) return;
+    setSwitchingPersona(persona);
+    try {
+      const res = await fetch('/api/auth/demo', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ persona }),
+      });
+      if (res.ok) {
+        router.refresh();
+      }
+    } finally {
+      setSwitchingPersona(null);
+    }
   }
 
   return (
@@ -159,6 +180,48 @@ export function AppShell({ user, children }: AppShellProps) {
 
       {/* Main Content */}
       <main className="flex-1 lg:pl-64 pt-14 lg:pt-0">
+        {isDemo && (
+          <div className="no-print bg-emerald-950 text-emerald-50 border-b border-emerald-800/70">
+            <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
+              <div className="flex items-center gap-2 text-xs">
+                <span className="inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 font-bold uppercase tracking-wider text-[10px]">
+                  <Sparkles className="w-3 h-3" />
+                  Demo Mode
+                </span>
+                <span className="text-emerald-100/90">
+                  Signed in as <strong>{user.name}</strong>. Switch accounts to test both sides of a transfer:
+                </span>
+              </div>
+              <div className="flex items-center gap-1.5">
+                {DEMO_PERSONAS.map((p) => {
+                  const isCurrent = user.email.toLowerCase() === p.email;
+                  return (
+                    <button
+                      key={p.key}
+                      type="button"
+                      disabled={isCurrent || switchingPersona !== null}
+                      onClick={() => handleSwitchPersona(p.key)}
+                      className={`px-2.5 py-1 rounded-lg text-xs font-semibold transition cursor-pointer disabled:cursor-default ${
+                        isCurrent
+                          ? 'bg-emerald-500 text-slate-950'
+                          : 'bg-white/10 text-emerald-100 hover:bg-white/20 disabled:opacity-50'
+                      }`}
+                    >
+                      {switchingPersona === p.key ? '…' : p.name.split(' ')[0]}
+                    </button>
+                  );
+                })}
+                <button
+                  type="button"
+                  onClick={handleLogout}
+                  className="ml-1 px-2.5 py-1 rounded-lg text-xs font-medium text-emerald-200 hover:text-white hover:bg-white/10 transition cursor-pointer"
+                >
+                  Exit Demo
+                </button>
+              </div>
+            </div>
+          </div>
+        )}
         <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-8">{children}</div>
       </main>
     </div>

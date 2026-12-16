@@ -26,3 +26,35 @@ export function getEvidenceStorageDir(): string {
     ? configured
     : path.resolve(process.cwd(), configured);
 }
+
+export function isDemoModeEnabled(): boolean {
+  return process.env.DEMO_MODE?.toLowerCase() !== 'false';
+}
+
+export interface GoogleOAuthConfig {
+  clientId: string;
+  clientSecret: string;
+  redirectUri: string;
+}
+
+export function getGoogleOAuthConfig(requestOrigin?: string): GoogleOAuthConfig | null {
+  const clientId = process.env.GOOGLE_CLIENT_ID?.trim();
+  const clientSecret = process.env.GOOGLE_CLIENT_SECRET?.trim();
+  if (!clientId || !clientSecret) {
+    return null;
+  }
+
+  const baseUrl =
+    process.env.GOOGLE_REDIRECT_URI?.trim() ||
+    `${(requestOrigin || getAppUrl()).replace(/\/+$/, '')}/api/auth/google/callback`;
+
+  return {
+    clientId,
+    clientSecret,
+    redirectUri: baseUrl,
+  };
+}
+
+export function isGoogleOAuthEnabled(): boolean {
+  return Boolean(process.env.GOOGLE_CLIENT_ID?.trim() && process.env.GOOGLE_CLIENT_SECRET?.trim());
+}

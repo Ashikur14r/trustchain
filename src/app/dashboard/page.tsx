@@ -19,9 +19,19 @@ import {
   formatMoney,
 } from '@/components/StatusBadge';
 
-export default async function DashboardPage() {
+export default async function DashboardPage({
+  searchParams,
+}: {
+  searchParams?: Promise<{ demo?: string }>;
+}) {
   const user = await getCurrentUser();
-  if (!user) redirect('/login');
+  if (!user) {
+    const sp = searchParams ? await searchParams : undefined;
+    if (sp?.demo === '1' || sp?.demo === 'true') {
+      redirect('/demo');
+    }
+    redirect('/login');
+  }
 
   const participantFilter = { OR: [{ sellerId: user.id }, { buyerId: user.id }] };
 

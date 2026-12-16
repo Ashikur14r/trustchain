@@ -95,6 +95,9 @@ export function hmacSign(payload: string): string {
  * Constant-time HMAC-SHA256 verification.
  */
 export function hmacVerify(payload: string, signatureHex: string): boolean {
+  if (!/^[0-9a-fA-F]{64}$/.test(signatureHex)) {
+    return false;
+  }
   const expected = hmacSign(payload);
   const a = Buffer.from(expected, 'hex');
   const b = Buffer.from(signatureHex, 'hex');

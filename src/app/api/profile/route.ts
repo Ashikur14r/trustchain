@@ -11,6 +11,7 @@ import { hashPassword, verifyPassword } from '@/lib/crypto';
 import { jsonError } from '@/lib/http';
 import { prisma } from '@/lib/prisma';
 import { changePasswordSchema, updateProfileSchema } from '@/lib/schemas';
+import { isDemoEmail } from '@/lib/demo';
 
 export async function PATCH(request: Request) {
   try {
@@ -41,6 +42,13 @@ export async function PUT(request: Request) {
     }
     const safeUser = await getCurrentUser();
     if (!safeUser) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    if (isDemoEmail(safeUser.email)) {
+      return NextResponse.json(
+        { error: 'Password changes are disabled for demo accounts.' },
+        { status: 403 }
+      );
+    }
 
     const body = await request.json();
     const parsed = changePasswordSchema.parse(body);

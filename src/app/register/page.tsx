@@ -4,6 +4,7 @@ import React, { useState } from 'react';
 import Link from 'next/link';
 import { useRouter } from 'next/navigation';
 import { ShieldCheck, UserPlus } from 'lucide-react';
+import { GoogleSignInButton } from '@/components/GoogleSignInButton';
 
 export default function RegisterPage() {
   const router = useRouter();
@@ -53,6 +54,19 @@ export default function RegisterPage() {
             {error}
           </div>
         )}
+
+        <GoogleSignInButton label="Sign up with Google" />
+
+        <div className="relative my-5">
+          <div className="absolute inset-0 flex items-center">
+            <div className="w-full border-t border-slate-200" />
+          </div>
+          <div className="relative flex justify-center text-[11px] uppercase tracking-wider">
+            <span className="bg-white px-2.5 text-slate-400 font-semibold">
+              or create with email
+            </span>
+          </div>
+        </div>
 
         <form onSubmit={handleSubmit} className="space-y-4">
           <div>
@@ -108,11 +122,19 @@ export default function RegisterPage() {
           </button>
         </form>
 
-        <div className="mt-6 pt-5 border-t border-slate-200 text-center text-xs text-slate-500">
-          Already have an account?{' '}
-          <Link href="/login" className="text-indigo-600 font-semibold hover:underline">
-            Sign in
-          </Link>
+        <div className="mt-6 pt-5 border-t border-slate-200 flex flex-col gap-2 text-center text-xs text-slate-500">
+          <div>
+            Already have an account?{' '}
+            <Link href="/login" className="text-indigo-600 font-semibold hover:underline">
+              Sign in
+            </Link>
+          </div>
+          <div>
+            Just want to explore?{' '}
+            <Link href="/demo" className="text-emerald-600 font-semibold hover:underline">
+              Open Live Demo Dashboard →
+            </Link>
+          </div>
         </div>
       </div>
     </div>

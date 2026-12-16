@@ -1,7 +1,10 @@
 import React from 'react';
 import Link from 'next/link';
 import { redirect } from 'next/navigation';
-import { ShieldCheck, Search, ArrowRight } from 'lucide-react';
+import { ShieldCheck, Search, ArrowRight, Sparkles } from 'lucide-react';
+import { isDemoModeEnabled } from '@/lib/env';
+import { getLatestDemoCertificateToken } from '@/services/demo.service';
+import { DemoLaunchButton } from '@/components/DemoLaunchButton';
 
 export default async function VerifySearchPage({
   searchParams,
@@ -12,6 +15,8 @@ export default async function VerifySearchPage({
   if (sp.query && sp.query.trim()) {
     redirect(`/verify/${encodeURIComponent(sp.query.trim())}`);
   }
+  const demoEnabled = isDemoModeEnabled();
+  const sampleCert = demoEnabled ? await getLatestDemoCertificateToken() : null;
 
   return (
     <div className="min-h-screen bg-slate-50 flex flex-col">
@@ -21,9 +26,17 @@ export default async function VerifySearchPage({
             <ShieldCheck className="w-5 h-5 text-indigo-600" />
             TrustChain Public Registry
           </Link>
-          <Link href="/login" className="text-sm font-semibold text-indigo-600 hover:underline">
-            Sign In
-          </Link>
+          <div className="flex items-center gap-3">
+            {demoEnabled && (
+              <DemoLaunchButton
+                label="Demo Dashboard"
+                className="px-3.5 py-1.5 rounded-lg bg-emerald-50 text-emerald-700 hover:bg-emerald-100 text-xs font-semibold"
+              />
+            )}
+            <Link href="/login" className="text-sm font-semibold text-indigo-600 hover:underline">
+              Sign In
+            </Link>
+          </div>
         </div>
       </header>
 
@@ -58,6 +71,28 @@ export default async function VerifySearchPage({
               <ArrowRight className="w-4 h-4" />
             </button>
           </form>
+
+          {demoEnabled && (
+            <div className="mt-6 pt-5 border-t border-slate-200 flex flex-wrap items-center justify-between gap-3 text-xs">
+              {sampleCert ? (
+                <Link
+                  href={`/verify/${encodeURIComponent(sampleCert.verificationToken)}`}
+                  className="inline-flex items-center gap-1.5 font-semibold text-indigo-600 hover:underline"
+                >
+                  <Sparkles className="w-3.5 h-3.5" />
+                  Try sample certificate ({sampleCert.certificateNumber})
+                </Link>
+              ) : (
+                <span className="text-slate-500">Want to test the full workflow?</span>
+              )}
+              <Link
+                href="/demo"
+                className="font-semibold text-emerald-700 hover:underline"
+              >
+                Explore Demo Dashboard →
+              </Link>
+            </div>
+          )}
         </div>
       </main>
     </div>
