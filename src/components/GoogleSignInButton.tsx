@@ -12,7 +12,7 @@ export function GoogleSignInButton({
   return (
     <a
       href="/api/auth/google"
-      className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition shadow-2xs"
+      className="w-full py-2.5 px-4 rounded-xl border border-slate-300 bg-white hover:bg-slate-50 text-slate-700 dark:border-slate-700 dark:bg-slate-800 dark:hover:bg-slate-700 dark:text-slate-100 text-sm font-semibold inline-flex items-center justify-center gap-2.5 transition shadow-2xs"
     >
       <svg className="w-4 h-4" viewBox="0 0 24 24" aria-hidden="true">
         <path

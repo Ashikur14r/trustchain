@@ -64,14 +64,14 @@ export default async function TransactionsPage({
       <div className="space-y-6">
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="text-2xl font-bold text-slate-900">Transactions</h1>
-            <p className="text-sm text-slate-500">
+            <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Transactions</h1>
+            <p className="text-sm text-slate-500 dark:text-slate-400">
               Manage your device sales, purchases, disputes, and ownership records.
             </p>
           </div>
           <Link
             href="/transactions/new"
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-sm font-semibold hover:bg-indigo-700 inline-flex items-center gap-2"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-sm font-semibold inline-flex items-center gap-2"
           >
             <PlusCircle className="w-4 h-4" />
             New Transfer
@@ -81,7 +81,7 @@ export default async function TransactionsPage({
         {/* Filters */}
         <form
           method="GET"
-          className="rounded-2xl bg-white border border-slate-200 p-4 flex flex-wrap gap-3 items-center"
+          className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-4 flex flex-wrap gap-3 items-center"
         >
           <div className="relative flex-1 min-w-[200px]">
             <Search className="w-4 h-4 text-slate-400 absolute left-3 top-1/2 -translate-y-1/2" />
@@ -90,13 +90,13 @@ export default async function TransactionsPage({
               name="search"
               defaultValue={search}
               placeholder="Search code, brand, model, serial, IMEI…"
-              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
+              className="w-full pl-9 pr-3 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <select
             name="role"
             defaultValue={role}
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
           >
             <option value="">All Roles</option>
             <option value="seller">As Seller</option>
@@ -105,7 +105,7 @@ export default async function TransactionsPage({
           <select
             name="status"
             defaultValue={status}
-            className="rounded-xl border border-slate-300 px-3 py-2 text-sm bg-white"
+            className="rounded-xl border border-slate-300 dark:border-slate-700 px-3 py-2 text-sm bg-white dark:bg-slate-950 text-slate-900 dark:text-white"
           >
             <option value="">All Statuses</option>
             <option value="PENDING">Pending</option>
@@ -115,22 +115,22 @@ export default async function TransactionsPage({
           </select>
           <button
             type="submit"
-            className="px-4 py-2 rounded-xl bg-slate-900 text-white text-sm font-semibold hover:bg-slate-800 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-slate-900 dark:bg-indigo-500 text-white text-sm font-semibold hover:bg-slate-800 dark:hover:bg-indigo-400 cursor-pointer"
           >
             Filter
           </button>
         </form>
 
         {/* Table */}
-        <div className="rounded-2xl bg-white border border-slate-200 shadow-xs overflow-hidden">
+        <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-xs overflow-hidden">
           {transactions.length === 0 ? (
-            <div className="p-12 text-center text-sm text-slate-500">
+            <div className="p-12 text-center text-sm text-slate-500 dark:text-slate-400">
               No matching transactions found.
             </div>
           ) : (
             <div className="overflow-x-auto">
               <table className="w-full text-left text-sm">
-                <thead className="bg-slate-50 text-xs text-slate-500 border-b border-slate-200">
+                <thead className="bg-slate-50 dark:bg-slate-800/60 text-xs text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800">
                   <tr>
                     <th className="px-6 py-3 font-semibold">Code</th>
                     <th className="px-6 py-3 font-semibold">Device</th>
@@ -140,28 +140,28 @@ export default async function TransactionsPage({
                     <th className="px-6 py-3 font-semibold text-right">Details</th>
                   </tr>
                 </thead>
-                <tbody className="divide-y divide-slate-200">
+                <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
                   {transactions.map((tx) => {
                     const isSeller = tx.sellerId === user.id;
                     return (
-                      <tr key={tx.id} className="hover:bg-slate-50/70">
-                        <td className="px-6 py-3.5 font-mono text-xs font-semibold text-slate-800">
+                      <tr key={tx.id} className="hover:bg-slate-50/70 dark:hover:bg-slate-800/40">
+                        <td className="px-6 py-3.5 font-mono text-xs font-semibold text-slate-800 dark:text-slate-200">
                           {tx.transactionCode}
                         </td>
                         <td className="px-6 py-3.5">
-                          <div className="font-semibold text-slate-900 flex items-center gap-2">
+                          <div className="font-semibold text-slate-900 dark:text-white flex items-center gap-2">
                             {tx.device?.brand} {tx.device?.model}
                             {tx.device && <DeviceFlagBadge flagStatus={tx.device.flagStatus} />}
                           </div>
-                          <div className="text-xs font-mono text-slate-500">
+                          <div className="text-xs font-mono text-slate-500 dark:text-slate-400">
                             {tx.device?.serialNumber || tx.device?.imei || tx.device?.deviceType}
                           </div>
                         </td>
-                        <td className="px-6 py-3.5 text-xs text-slate-700">
+                        <td className="px-6 py-3.5 text-xs text-slate-700 dark:text-slate-300">
                           <span className="font-semibold">{isSeller ? 'Buyer:' : 'Seller:'}</span>{' '}
                           {isSeller ? tx.buyer.name : tx.seller.name}
                         </td>
-                        <td className="px-6 py-3.5 font-semibold text-slate-900">
+                        <td className="px-6 py-3.5 font-semibold text-slate-900 dark:text-white">
                           {tx.device ? formatMoney(tx.device.agreedPriceCents) : '—'}
                         </td>
                         <td className="px-6 py-3.5">
@@ -170,7 +170,7 @@ export default async function TransactionsPage({
                         <td className="px-6 py-3.5 text-right">
                           <Link
                             href={`/transactions/${tx.id}`}
-                            className="text-xs font-semibold text-indigo-600 hover:underline"
+                            className="text-xs font-semibold text-indigo-600 dark:text-indigo-400 hover:underline"
                           >
                             View →
                           </Link>

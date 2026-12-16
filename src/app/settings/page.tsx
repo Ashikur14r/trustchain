@@ -12,8 +12,8 @@ export default async function SettingsPage() {
     <AppShell user={user}>
       <div className="space-y-6">
         <div>
-          <h1 className="text-2xl font-bold text-slate-900">Security &amp; Profile</h1>
-          <p className="text-sm text-slate-500">
+          <h1 className="text-2xl font-bold text-slate-900 dark:text-white">Security &amp; Profile</h1>
+          <p className="text-sm text-slate-500 dark:text-slate-400">
             Manage your account identity, TOTP two-factor authentication, and session security.
           </p>
         </div>

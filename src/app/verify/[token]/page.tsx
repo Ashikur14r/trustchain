@@ -10,7 +10,9 @@ import {
   Users,
   FileText,
 } from 'lucide-react';
+import { getCurrentUser } from '@/lib/auth';
 import { verifyCertificateByQuery } from '@/services/certificate.service';
+import { AppShell } from '@/components/AppShell';
 import { OwnershipTimeline } from '@/components/OwnershipTimeline';
 import { EvidenceDropVerifier } from '@/components/EvidenceDropVerifier';
 import { CertificateStatusBadge, DeviceFlagBadge } from '@/components/StatusBadge';
@@ -22,28 +24,31 @@ export default async function VerifyResultPage({
 }) {
   const { token } = await params;
   const decoded = decodeURIComponent(token);
-  const result = await verifyCertificateByQuery(decoded);
+  const [user, result] = await Promise.all([
+    getCurrentUser(),
+    verifyCertificateByQuery(decoded),
+  ]);
 
-  return (
-    <div className="min-h-screen bg-slate-50 pb-16">
-      <header className="bg-white border-b border-slate-200 mb-8">
-        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
-          <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
-            <ShieldCheck className="w-5 h-5 text-indigo-600" />
-            TrustChain Public Registry
-          </Link>
+  const content = (
+    <div className="max-w-4xl mx-auto space-y-6">
+      {user && (
+        <div className="flex items-center justify-between">
           <Link
             href="/verify"
             className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600"
           >
             <ArrowLeft className="w-4 h-4" />
-            New Search
+            New Verification Search
+          </Link>
+          <Link
+            href="/dashboard"
+            className="text-xs font-semibold text-indigo-600 hover:underline"
+          >
+            Back to Dashboard →
           </Link>
         </div>
-      </header>
-
-      <main className="max-w-4xl mx-auto px-4 space-y-6">
-        {!result.found || !result.certificate || !result.transaction ? (
+      )}
+      {!result.found || !result.certificate || !result.transaction ? (
           <div className="rounded-2xl bg-white border-t-4 border-rose-500 border border-slate-200 shadow-sm p-10 text-center">
             <div className="w-16 h-16 rounded-full bg-rose-50 text-rose-600 inline-flex items-center justify-center mb-4">
               <ShieldX className="w-8 h-8" />
@@ -275,7 +280,32 @@ export default async function VerifyResultPage({
             {result.provenance && <OwnershipTimeline provenance={result.provenance} />}
           </>
         )}
-      </main>
+    </div>
+  );
+
+  if (user) {
+    return <AppShell user={user}>{content}</AppShell>;
+  }
+
+  return (
+    <div className="min-h-screen bg-slate-50 pb-16">
+      <header className="bg-white border-b border-slate-200 mb-8">
+        <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
+          <Link href="/" className="flex items-center gap-2 font-bold text-slate-900">
+            <ShieldCheck className="w-5 h-5 text-indigo-600" />
+            TrustChain Public Registry
+          </Link>
+          <Link
+            href="/verify"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600"
+          >
+            <ArrowLeft className="w-4 h-4" />
+            New Search
+          </Link>
+        </div>
+      </header>
+
+      <main className="px-4">{content}</main>
     </div>
   );
 }

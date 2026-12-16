@@ -2,10 +2,14 @@ import React from 'react';
 
 export function TransactionStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    CONFIRMED: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    PENDING: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-    DISPUTED: 'bg-orange-50 text-orange-700 ring-orange-600/20',
-    CANCELLED: 'bg-rose-50 text-rose-700 ring-rose-600/20',
+    CONFIRMED:
+      'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30',
+    PENDING:
+      'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30',
+    DISPUTED:
+      'bg-orange-50 text-orange-700 ring-orange-600/20 dark:bg-orange-500/15 dark:text-orange-300 dark:ring-orange-400/30',
+    CANCELLED:
+      'bg-rose-50 text-rose-700 ring-rose-600/20 dark:bg-rose-500/15 dark:text-rose-300 dark:ring-rose-400/30',
   };
   const labels: Record<string, string> = {
     CONFIRMED: 'Confirmed',
@@ -46,9 +50,12 @@ export function DeviceFlagBadge({ flagStatus }: { flagStatus: string }) {
 
 export function CertificateStatusBadge({ status }: { status: string }) {
   const styles: Record<string, string> = {
-    ACTIVE: 'bg-emerald-50 text-emerald-700 ring-emerald-600/20',
-    DISPUTED: 'bg-amber-50 text-amber-700 ring-amber-600/20',
-    REVOKED: 'bg-red-50 text-red-700 ring-red-600/20',
+    ACTIVE:
+      'bg-emerald-50 text-emerald-700 ring-emerald-600/20 dark:bg-emerald-500/15 dark:text-emerald-300 dark:ring-emerald-400/30',
+    DISPUTED:
+      'bg-amber-50 text-amber-700 ring-amber-600/20 dark:bg-amber-500/15 dark:text-amber-300 dark:ring-amber-400/30',
+    REVOKED:
+      'bg-red-50 text-red-700 ring-red-600/20 dark:bg-red-500/15 dark:text-red-300 dark:ring-red-400/30',
   };
   return (
     <span

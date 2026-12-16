@@ -1,4 +1,5 @@
 @import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
 
 @layer base {
   body {
@@ -6,6 +7,12 @@
     color: #0f172a;
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
+    transition: background-color 150ms ease, color 150ms ease;
+  }
+
+  .dark body {
+    background-color: #020617;
+    color: #f8fafc;
   }
 }
 
@@ -13,7 +20,9 @@
   .no-print {
     display: none !important;
   }
-  body {
+  body,
+  .dark body {
     background: #ffffff !important;
+    color: #0f172a !important;
   }
 }
