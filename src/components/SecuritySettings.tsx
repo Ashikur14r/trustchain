@@ -97,12 +97,12 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
   return (
     <div className="space-y-6 max-w-2xl">
       {message && (
-        <div className="rounded-xl bg-emerald-50 border border-emerald-200 px-4 py-3 text-sm text-emerald-800">
+        <div className="rounded-xl bg-emerald-50 dark:bg-emerald-950/50 border border-emerald-200 dark:border-emerald-800/60 px-4 py-3 text-sm text-emerald-800 dark:text-emerald-200">
           {message}
         </div>
       )}
       {error && (
-        <div className="rounded-xl bg-rose-50 border border-rose-200 px-4 py-3 text-sm text-rose-700">
+        <div className="rounded-xl bg-rose-50 dark:bg-rose-950/50 border border-rose-200 dark:border-rose-800/60 px-4 py-3 text-sm text-rose-700 dark:text-rose-200">
           {error}
         </div>
       )}
@@ -110,52 +110,56 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
       {/* Profile */}
       <form
         onSubmit={saveProfile}
-        className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4"
+        className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 transition-colors"
       >
-        <h2 className="text-base font-bold text-slate-900">Profile Information</h2>
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">Profile Information</h2>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Full Name</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Full Name
+          </label>
           <input
             type="text"
             value={name}
             onChange={(e) => setName(e.target.value)}
-            className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+            className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
           />
         </div>
         <div>
-          <label className="block text-xs font-semibold text-slate-700 mb-1">Email</label>
+          <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
+            Email
+          </label>
           <input
             type="email"
             disabled
             value={user.email}
-            className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2 text-sm text-slate-500"
+            className="w-full rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-800/60 px-3.5 py-2 text-sm text-slate-500 dark:text-slate-400 cursor-not-allowed"
           />
         </div>
         <button
           type="submit"
-          className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-xs font-semibold transition cursor-pointer"
         >
           Save Profile
         </button>
       </form>
 
       {/* Two-Factor Authentication */}
-      <div className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4">
-        <div className="flex items-center justify-between">
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 transition-colors">
+        <div className="flex items-center justify-between gap-4">
           <div>
-            <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-              <KeyRound className="w-4 h-4 text-indigo-600" />
+            <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <KeyRound className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
               Two-Factor Authentication (TOTP)
             </h2>
-            <p className="text-xs text-slate-500 mt-0.5">
+            <p className="text-xs text-slate-500 dark:text-slate-400 mt-0.5">
               AES-256-GCM encrypted secret with replay protection and single-use recovery codes.
             </p>
           </div>
           <span
-            className={`px-2.5 py-1 rounded-full text-xs font-bold ${
+            className={`shrink-0 px-2.5 py-1 rounded-full text-xs font-bold ${
               user.twoFactorEnabled
-                ? 'bg-emerald-50 text-emerald-700'
-                : 'bg-slate-100 text-slate-600'
+                ? 'bg-emerald-50 text-emerald-700 dark:bg-emerald-500/15 dark:text-emerald-300'
+                : 'bg-slate-100 text-slate-600 dark:bg-slate-800 dark:text-slate-300'
             }`}
           >
             {user.twoFactorEnabled ? 'Enabled' : 'Disabled'}
@@ -163,13 +167,16 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
         </div>
 
         {recoveryCodes && (
-          <div className="rounded-xl bg-amber-50 border border-amber-300 p-4 space-y-2">
-            <p className="text-xs font-bold text-amber-900">
+          <div className="rounded-xl bg-amber-50 dark:bg-amber-950/40 border border-amber-300 dark:border-amber-800/60 p-4 space-y-2">
+            <p className="text-xs font-bold text-amber-900 dark:text-amber-200">
               Save these single-use recovery codes in a safe place (shown once):
             </p>
-            <div className="grid grid-cols-2 gap-2 font-mono text-xs text-amber-950">
+            <div className="grid grid-cols-2 gap-2 font-mono text-xs text-amber-950 dark:text-amber-100">
               {recoveryCodes.map((c) => (
-                <div key={c} className="bg-white px-2.5 py-1.5 rounded border border-amber-200">
+                <div
+                  key={c}
+                  className="bg-white dark:bg-slate-900 px-2.5 py-1.5 rounded border border-amber-200 dark:border-amber-800/60"
+                >
                   {c}
                 </div>
               ))}
@@ -180,22 +187,25 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
         {!user.twoFactorEnabled && !setupData && (
           <button
             onClick={start2faSetup}
-            className="px-4 py-2 rounded-xl bg-indigo-600 text-white text-xs font-semibold hover:bg-indigo-700 inline-flex items-center gap-1.5 cursor-pointer"
+            className="px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-white text-xs font-semibold inline-flex items-center gap-1.5 transition cursor-pointer"
           >
             <ShieldCheck className="w-4 h-4" /> Enable Two-Factor Authentication
           </button>
         )}
 
         {setupData && (
-          <form onSubmit={confirm2fa} className="space-y-4 pt-2 border-t border-slate-200">
+          <form
+            onSubmit={confirm2fa}
+            className="space-y-4 pt-2 border-t border-slate-200 dark:border-slate-800"
+          >
             <div className="flex flex-col sm:flex-row items-center gap-6">
               <div
-                className="p-2 border border-slate-200 rounded-xl bg-white"
+                className="p-2 border border-slate-200 dark:border-slate-700 rounded-xl bg-white"
                 dangerouslySetInnerHTML={{ __html: setupData.qrCodeSvg }}
               />
-              <div className="space-y-2 text-xs text-slate-600">
+              <div className="space-y-2 text-xs text-slate-600 dark:text-slate-300">
                 <p>Scan this QR code with Google Authenticator, 1Password, or Authy.</p>
-                <p className="font-mono bg-slate-100 px-3 py-1.5 rounded text-slate-900">
+                <p className="font-mono bg-slate-100 dark:bg-slate-800 px-3 py-1.5 rounded text-slate-900 dark:text-slate-100 break-all">
                   Secret: {setupData.secret}
                 </p>
               </div>
@@ -207,11 +217,11 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
                 value={totpCode}
                 onChange={(e) => setTotpCode(e.target.value)}
                 placeholder="Enter 6-digit code"
-                className="rounded-xl border border-slate-300 px-3.5 py-2 text-sm font-mono"
+                className="rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3.5 py-2 text-sm font-mono focus:outline-none focus:ring-2 focus:ring-indigo-500"
               />
               <button
                 type="submit"
-                className="px-4 py-2 rounded-xl bg-emerald-600 text-white text-xs font-semibold cursor-pointer"
+                className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white text-xs font-semibold transition cursor-pointer"
               >
                 Confirm &amp; Activate
               </button>
@@ -220,18 +230,21 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
         )}
 
         {user.twoFactorEnabled && (
-          <form onSubmit={disable2fa} className="flex flex-wrap gap-2 pt-2 border-t border-slate-200">
+          <form
+            onSubmit={disable2fa}
+            className="flex flex-wrap gap-2 pt-2 border-t border-slate-200 dark:border-slate-800"
+          >
             <input
               type="password"
               required
               value={disablePassword}
               onChange={(e) => setDisablePassword(e.target.value)}
               placeholder="Current password to disable 2FA"
-              className="flex-1 rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="flex-1 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
             <button
               type="submit"
-              className="px-4 py-2 rounded-xl bg-rose-600 text-white text-xs font-semibold cursor-pointer"
+              className="px-4 py-2 rounded-xl bg-rose-600 hover:bg-rose-700 dark:bg-rose-500 dark:hover:bg-rose-400 text-white text-xs font-semibold transition cursor-pointer"
             >
               Disable 2FA
             </button>
@@ -242,15 +255,15 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
       {/* Password Rotation */}
       <form
         onSubmit={changePassword}
-        className="rounded-2xl bg-white border border-slate-200 p-6 space-y-4"
+        className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-4 transition-colors"
       >
-        <h2 className="text-base font-bold text-slate-900 flex items-center gap-2">
-          <Lock className="w-4 h-4 text-indigo-600" />
+        <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
+          <Lock className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
           Rotate Password
         </h2>
         <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               Current Password
             </label>
             <input
@@ -258,11 +271,11 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
               required
               value={currentPassword}
               onChange={(e) => setCurrentPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
           <div>
-            <label className="block text-xs font-semibold text-slate-700 mb-1">
+            <label className="block text-xs font-semibold text-slate-700 dark:text-slate-300 mb-1">
               New Password
             </label>
             <input
@@ -271,13 +284,13 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
               minLength={10}
               value={newPassword}
               onChange={(e) => setNewPassword(e.target.value)}
-              className="w-full rounded-xl border border-slate-300 px-3.5 py-2 text-sm"
+              className="w-full rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 text-slate-900 dark:text-white placeholder:text-slate-400 dark:placeholder:text-slate-500 px-3.5 py-2 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500"
             />
           </div>
         </div>
         <button
           type="submit"
-          className="px-4 py-2 rounded-xl bg-slate-900 text-white text-xs font-semibold hover:bg-slate-800 cursor-pointer"
+          className="px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 dark:bg-slate-100 dark:text-slate-900 dark:hover:bg-white text-white text-xs font-semibold transition cursor-pointer"
         >
           Update Password &amp; Revoke Other Sessions
         </button>
