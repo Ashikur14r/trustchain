@@ -84,7 +84,7 @@ export default async function DashboardPage({
       label: 'Certificates',
       value: certificatesCount,
       icon: Award,
-      color: 'text-violet-600 bg-violet-50 dark:text-violet-400 dark:bg-violet-500/15',
+      color: 'text-slate-700 bg-slate-100 dark:text-slate-200 dark:bg-slate-800',
     },
   ];
 
@@ -220,7 +220,7 @@ export default async function DashboardPage({
                       </td>
                       <td className="px-6 py-3.5 text-xs font-semibold">
                         {tx.sellerId === user.id ? (
-                          <span className="text-sky-700 bg-sky-50 dark:text-sky-300 dark:bg-sky-500/15 px-2 py-0.5 rounded-md">
+                          <span className="text-amber-700 bg-amber-50 dark:text-amber-300 dark:bg-amber-500/15 px-2 py-0.5 rounded-md">
                             Seller
                           </span>
                         ) : (

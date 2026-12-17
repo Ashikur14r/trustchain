@@ -3,6 +3,10 @@ import { prisma } from '@/lib/prisma';
 import { hmacVerify, maskEmail, signCertificatePayload } from '@/lib/crypto';
 import { getAppUrl } from '@/lib/env';
 import { getDeviceProvenance, type ProvenanceReport } from './provenance.service';
+import {
+  evaluateTrustIntelligence,
+  type TrustIntelligenceReport,
+} from './trust-intelligence.service';
 
 export interface VerifiedCertificateResult {
   found: boolean;
@@ -53,6 +57,7 @@ export interface VerifiedCertificateResult {
     } | null;
   } | null;
   provenance: ProvenanceReport | null;
+  trustIntelligence: TrustIntelligenceReport | null;
 }
 
 export async function generateVerificationQrSvg(verificationToken: string): Promise<{
@@ -78,6 +83,7 @@ export async function verifyCertificateByQuery(query: string): Promise<VerifiedC
       certificate: null,
       transaction: null,
       provenance: null,
+      trustIntelligence: null,
     };
   }
 
@@ -108,6 +114,7 @@ export async function verifyCertificateByQuery(query: string): Promise<VerifiedC
       certificate: null,
       transaction: null,
       provenance: null,
+      trustIntelligence: null,
     };
   }
 
@@ -131,6 +138,19 @@ export async function verifyCertificateByQuery(query: string): Promise<VerifiedC
     : null;
 
   const { qrCodeSvg, verifyUrl } = await generateVerificationQrSvg(cert.verificationToken);
+
+  const trustIntelligence = evaluateTrustIntelligence({
+    transactionStatus: tx.status,
+    certificateStatus: cert.status,
+    signatureValid,
+    serialNumber: tx.device?.serialNumber,
+    imei: tx.device?.imei,
+    conditionDescription: tx.device?.conditionDescription,
+    agreedPriceCents: tx.device?.agreedPriceCents,
+    evidenceCount: tx.device?.evidence.length ?? 0,
+    deviceFlagStatus: tx.device?.flagStatus,
+    provenance,
+  });
 
   return {
     found: true,
@@ -187,5 +207,6 @@ export async function verifyCertificateByQuery(query: string): Promise<VerifiedC
         : null,
     },
     provenance,
+    trustIntelligence,
   };
 }

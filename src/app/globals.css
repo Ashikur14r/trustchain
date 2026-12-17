@@ -1,19 +1,129 @@
 @import "tailwindcss";
 @custom-variant dark (&:where(.dark, .dark *));
 
+/* TrustChain — Pitch Black Hardware Terminal & Fresh Emerald Palette
+   Zero navy, zero muddy charcoal — pure neutral high-contrast surfaces
+   with sharp borders and crisp modern emerald (#059669 / #10B981). */
+@theme {
+  /* Crisp White -> True Pitch Black Neutral Ramp */
+  --color-slate-50: #fafafa;
+  --color-slate-100: #f4f4f5;
+  --color-slate-200: #e4e4e7;
+  --color-slate-300: #d4d4d8;
+  --color-slate-400: #a1a1aa;
+  --color-slate-500: #71717a;
+  --color-slate-600: #52525b;
+  --color-slate-700: #3f3f46;
+  --color-slate-800: #262626;
+  --color-slate-900: #0a0a0a;
+  --color-slate-950: #000000;
+
+  /* Fresh Modern Emerald Primary Ramp (WCAG-tuned for crisp white button text) */
+  --color-indigo-50: #ecfdf5;
+  --color-indigo-100: #d1fae5;
+  --color-indigo-200: #a7f3d0;
+  --color-indigo-300: #6ee7b7;
+  --color-indigo-400: #10b981;
+  --color-indigo-500: #059669;
+  --color-indigo-600: #059669;
+  --color-indigo-700: #047857;
+  --color-indigo-800: #065f46;
+  --color-indigo-900: #064e3b;
+  --color-indigo-950: #022c22;
+
+  /* Matching Emerald Verified Ramp */
+  --color-emerald-50: #ecfdf5;
+  --color-emerald-100: #d1fae5;
+  --color-emerald-200: #a7f3d0;
+  --color-emerald-300: #6ee7b7;
+  --color-emerald-400: #34d399;
+  --color-emerald-500: #10b981;
+  --color-emerald-600: #059669;
+  --color-emerald-700: #047857;
+  --color-emerald-800: #065f46;
+  --color-emerald-900: #064e3b;
+  --color-emerald-950: #022c22;
+
+  /* Crisp Signal Amber Caution Ramp */
+  --color-amber-50: #fffbeb;
+  --color-amber-100: #fef3c7;
+  --color-amber-200: #fde68a;
+  --color-amber-300: #fcd34d;
+  --color-amber-400: #fbbf24;
+  --color-amber-500: #f59e0b;
+  --color-amber-600: #d97706;
+  --color-amber-700: #b45309;
+  --color-amber-800: #92400e;
+  --color-amber-900: #78350f;
+  --color-amber-950: #1c1404;
+
+  /* Crisp Signal Red/Rose Stolen Alert Ramp */
+  --color-rose-50: #fff1f2;
+  --color-rose-100: #ffe4e6;
+  --color-rose-200: #fecdd3;
+  --color-rose-300: #fda4af;
+  --color-rose-400: #fb7185;
+  --color-rose-500: #f43f5e;
+  --color-rose-600: #e11d48;
+  --color-rose-700: #be123c;
+  --color-rose-800: #9f1239;
+  --color-rose-900: #881337;
+  --color-rose-950: #1f070c;
+}
+
+:root {
+  --tc-canvas: #fafafa;
+  --tc-surface: #ffffff;
+  --tc-surface-inset: #f4f4f5;
+  --tc-border: #e4e4e7;
+  --tc-text-primary: #09090b;
+  --tc-text-muted: #71717a;
+  --tc-brand-primary: #059669;
+  --tc-brand-on-primary: #ffffff;
+  --tc-status-alert: #e11d48;
+}
+
+.dark {
+  --tc-canvas: #000000;
+  --tc-surface: #0a0a0a;
+  --tc-surface-inset: #141414;
+  --tc-border: #262626;
+  --tc-text-primary: #fafafa;
+  --tc-text-muted: #a1a1aa;
+  --tc-brand-primary: #10b981;
+  --tc-brand-on-primary: #000000;
+  --tc-status-alert: #f43f5e;
+  color-scheme: dark;
+}
+
 @layer base {
   body {
-    background-color: #f8fafc;
-    color: #0f172a;
+    background-color: var(--tc-canvas);
+    color: var(--tc-text-primary);
     font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
     -webkit-font-smoothing: antialiased;
     transition: background-color 150ms ease, color 150ms ease;
   }
 
   .dark body {
-    background-color: #020617;
-    color: #f8fafc;
+    background-color: var(--tc-canvas);
+    color: var(--tc-text-primary);
   }
+}
+
+.hero-grid-texture {
+  background-image:
+    linear-gradient(to right, rgba(9, 9, 11, 0.06) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(9, 9, 11, 0.06) 1px, transparent 1px);
+  background-size: 48px 48px;
+  mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, black 35%, transparent 100%);
+  -webkit-mask-image: radial-gradient(ellipse 85% 75% at 50% 20%, black 35%, transparent 100%);
+}
+
+.dark .hero-grid-texture {
+  background-image:
+    linear-gradient(to right, rgba(255, 255, 255, 0.085) 1px, transparent 1px),
+    linear-gradient(to bottom, rgba(255, 255, 255, 0.085) 1px, transparent 1px);
 }
 
 @media print {
@@ -23,6 +133,6 @@
   body,
   .dark body {
     background: #ffffff !important;
-    color: #0f172a !important;
+    color: #09090b !important;
   }
 }

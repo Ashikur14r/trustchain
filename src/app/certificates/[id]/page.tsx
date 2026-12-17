@@ -8,6 +8,7 @@ import { generateVerificationQrSvg } from '@/services/certificate.service';
 import { getDeviceProvenance } from '@/services/provenance.service';
 import { AppShell } from '@/components/AppShell';
 import { PrintButton } from '@/components/PrintButton';
+import { CopyButton } from '@/components/CopyButton';
 import { CertificateStatusBadge, formatMoney } from '@/components/StatusBadge';
 import { OwnershipTimeline } from '@/components/OwnershipTimeline';
 
@@ -53,15 +54,16 @@ export default async function CertificateShowPage({
         <div className="no-print flex flex-wrap items-center justify-between gap-3">
           <Link
             href="/certificates"
-            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 hover:text-indigo-600"
+            className="inline-flex items-center gap-1.5 text-sm font-semibold text-slate-600 dark:text-slate-300 hover:text-indigo-600 dark:hover:text-indigo-400 transition"
           >
             <ArrowLeft className="w-4 h-4" /> Back to Certificates
           </Link>
-          <div className="flex items-center gap-2">
+          <div className="flex flex-wrap items-center gap-2">
+            <CopyButton value={verifyUrl} label="Copy Verify Link" className="px-3 py-2 text-xs rounded-xl" />
             <Link
               href={`/verify/${encodeURIComponent(cert.verificationToken)}`}
               target="_blank"
-              className="px-4 py-2 rounded-xl border border-slate-300 bg-white text-sm font-semibold text-slate-700 hover:bg-slate-50 inline-flex items-center gap-1.5"
+              className="px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-900 text-sm font-semibold text-slate-700 dark:text-slate-200 hover:bg-slate-50 dark:hover:bg-slate-800 inline-flex items-center gap-1.5 transition"
             >
               Public Verification <ExternalLink className="w-4 h-4" />
             </Link>
@@ -70,16 +72,16 @@ export default async function CertificateShowPage({
         </div>
 
         {/* Printable Official Certificate */}
-        <div className="rounded-3xl bg-white border border-slate-200 shadow-sm p-6 sm:p-10">
-          <div className="rounded-2xl border-4 border-double border-slate-300 p-6 sm:p-8 space-y-6">
+        <div className="rounded-3xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 shadow-sm p-6 sm:p-10 transition-colors print:bg-white print:border-slate-300">
+          <div className="rounded-2xl border-4 border-double border-slate-300 dark:border-slate-700 p-6 sm:p-8 space-y-6">
             <div className="text-center space-y-2">
-              <div className="w-14 h-14 rounded-full bg-indigo-50 text-indigo-600 border-2 border-indigo-200 inline-flex items-center justify-center">
+              <div className="w-14 h-14 rounded-full bg-indigo-50 dark:bg-indigo-500/15 text-indigo-600 dark:text-indigo-400 border-2 border-indigo-200 dark:border-indigo-500/30 inline-flex items-center justify-center">
                 <ShieldCheck className="w-7 h-7" />
               </div>
-              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600">
+              <p className="text-xs font-bold uppercase tracking-[0.2em] text-indigo-600 dark:text-indigo-400">
                 TrustChain Cryptographic Verification Network
               </p>
-              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900">
+              <h1 className="text-2xl sm:text-3xl font-serif font-bold text-slate-900 dark:text-white">
                 Certificate of Ownership &amp; Chain of Custody
               </h1>
               <div className="pt-1">
@@ -87,73 +89,86 @@ export default async function CertificateShowPage({
               </div>
             </div>
 
-            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-slate-50 border border-slate-200 p-4 text-center text-xs">
+            <div className="grid grid-cols-1 sm:grid-cols-3 gap-4 rounded-xl bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700/70 p-4 text-center text-xs">
               <div>
-                <span className="text-slate-500 block">Certificate Number</span>
-                <strong className="font-mono text-indigo-700 text-sm">
-                  {cert.certificateNumber}
-                </strong>
+                <span className="text-slate-500 dark:text-slate-400 block">Certificate Number</span>
+                <div className="inline-flex items-center gap-1.5 mt-0.5">
+                  <strong className="font-mono text-indigo-700 dark:text-indigo-300 text-sm">
+                    {cert.certificateNumber}
+                  </strong>
+                  <CopyButton value={cert.certificateNumber} className="no-print" />
+                </div>
               </div>
               <div>
-                <span className="text-slate-500 block">Issued Timestamp</span>
-                <strong className="text-slate-900">
+                <span className="text-slate-500 dark:text-slate-400 block">Issued Timestamp</span>
+                <strong className="text-slate-900 dark:text-white">
                   {new Date(cert.issuedAt).toUTCString()}
                 </strong>
               </div>
               <div>
-                <span className="text-slate-500 block">Transaction Code</span>
-                <strong className="font-mono text-slate-900">
+                <span className="text-slate-500 dark:text-slate-400 block">Transaction Code</span>
+                <strong className="font-mono text-slate-900 dark:text-white">
                   {cert.transaction.transactionCode}
                 </strong>
               </div>
             </div>
 
             <div className="grid grid-cols-1 sm:grid-cols-2 gap-4">
-              <div className="rounded-xl border border-slate-200 p-4">
-                <span className="text-xs font-semibold text-slate-500">Transferor / Seller</span>
-                <div className="font-bold text-slate-900 text-base">
+              <div className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50/40 dark:bg-slate-800/30 p-4">
+                <span className="text-xs font-semibold text-slate-500 dark:text-slate-400">
+                  Transferor / Seller
+                </span>
+                <div className="font-bold text-slate-900 dark:text-white text-base">
                   {cert.transaction.seller.name}
                 </div>
-                <div className="text-xs text-slate-500">{cert.transaction.seller.email}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {cert.transaction.seller.email}
+                </div>
               </div>
-              <div className="rounded-xl border border-indigo-200 bg-indigo-50/30 p-4">
-                <span className="text-xs font-semibold text-indigo-700">
+              <div className="rounded-xl border border-indigo-200 dark:border-indigo-500/30 bg-indigo-50/30 dark:bg-indigo-500/10 p-4">
+                <span className="text-xs font-semibold text-indigo-700 dark:text-indigo-300">
                   Verified Acquirer / Owner
                 </span>
-                <div className="font-bold text-slate-900 text-base">
+                <div className="font-bold text-slate-900 dark:text-white text-base">
                   {cert.transaction.buyer.name}
                 </div>
-                <div className="text-xs text-slate-500">{cert.transaction.buyer.email}</div>
+                <div className="text-xs text-slate-500 dark:text-slate-400">
+                  {cert.transaction.buyer.email}
+                </div>
               </div>
             </div>
 
             {cert.transaction.device && (
               <div className="space-y-3">
-                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 border-b border-slate-200 pb-1.5">
+                <h2 className="text-xs font-bold uppercase tracking-wider text-slate-500 dark:text-slate-400 border-b border-slate-200 dark:border-slate-800 pb-1.5">
                   Hardware Specification
                 </h2>
                 <div className="grid grid-cols-2 sm:grid-cols-3 gap-4 text-sm">
                   <div>
-                    <span className="text-xs text-slate-500 block">Device</span>
-                    <strong className="text-slate-900">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block">Device</span>
+                    <strong className="text-slate-900 dark:text-white">
                       {cert.transaction.device.brand} {cert.transaction.device.model}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-500 block">Agreed Value</span>
-                    <strong className="text-emerald-700">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                      Agreed Value
+                    </span>
+                    <strong className="text-emerald-700 dark:text-emerald-400 tabular-nums">
                       {formatMoney(cert.transaction.device.agreedPriceCents)}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-500 block">Serial Number</span>
-                    <strong className="font-mono text-slate-900">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block">
+                      Serial Number
+                    </span>
+                    <strong className="font-mono text-slate-900 dark:text-white">
                       {cert.transaction.device.serialNumber || 'N/A'}
                     </strong>
                   </div>
                   <div>
-                    <span className="text-xs text-slate-500 block">IMEI</span>
-                    <strong className="font-mono text-slate-900">
+                    <span className="text-xs text-slate-500 dark:text-slate-400 block">IMEI</span>
+                    <strong className="font-mono text-slate-900 dark:text-white">
                       {cert.transaction.device.imei || 'N/A'}
                     </strong>
                   </div>
@@ -162,17 +177,23 @@ export default async function CertificateShowPage({
             )}
 
             {/* Real Scannable QR Code + HMAC Seal */}
-            <div className="pt-6 border-t border-slate-200 flex flex-col sm:flex-row items-center justify-between gap-6">
+            <div className="pt-6 border-t border-slate-200 dark:border-slate-800 flex flex-col sm:flex-row items-center justify-between gap-6">
               <div className="space-y-1.5 text-xs max-w-md">
-                <div className="font-bold text-slate-900">HMAC-SHA256 Digital Seal</div>
-                <div className="font-mono text-[11px] text-slate-600 break-all">
+                <div className="font-bold text-slate-900 dark:text-white">
+                  HMAC-SHA256 Digital Seal
+                </div>
+                <div className="font-mono text-[11px] text-slate-600 dark:text-slate-300 bg-slate-50 dark:bg-slate-800/60 border border-slate-200 dark:border-slate-700 rounded-lg px-3 py-2 break-all">
                   {cert.signature}
                 </div>
-                <div className="text-slate-500 pt-1">
-                  Scan QR code or visit <span className="font-mono text-indigo-700">{verifyUrl}</span> to independently verify authenticity and stolen status.
+                <div className="text-slate-500 dark:text-slate-400 pt-1">
+                  Scan QR code or visit{' '}
+                  <span className="font-mono text-indigo-700 dark:text-indigo-400 break-all">
+                    {verifyUrl}
+                  </span>{' '}
+                  to independently verify authenticity and stolen status.
                 </div>
               </div>
-              <div className="shrink-0 p-2 rounded-xl border border-slate-200 bg-white text-center">
+              <div className="shrink-0 p-2 rounded-xl border border-slate-200 dark:border-slate-700 bg-white text-center">
                 <div
                   className="w-[120px] h-[120px] [&>svg]:w-full [&>svg]:h-full"
                   dangerouslySetInnerHTML={{ __html: qrCodeSvg }}

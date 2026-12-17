@@ -89,8 +89,12 @@ export default async function VerifySearchPage({
   }
 
   return (
-    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors">
-      <header className="bg-white dark:bg-slate-900 border-b border-slate-200 dark:border-slate-800">
+    <div className="min-h-screen bg-slate-50 dark:bg-slate-950 flex flex-col transition-colors relative overflow-hidden">
+      <div
+        aria-hidden="true"
+        className="hero-grid-texture pointer-events-none absolute inset-0"
+      />
+      <header className="relative bg-white/90 dark:bg-slate-950/90 backdrop-blur-md border-b border-slate-200 dark:border-slate-800">
         <div className="max-w-5xl mx-auto px-6 h-16 flex items-center justify-between">
           <Link href="/" className="flex items-center gap-2 font-bold text-slate-900 dark:text-white">
             <ShieldCheck className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
@@ -111,7 +115,7 @@ export default async function VerifySearchPage({
         </div>
       </header>
 
-      <main className="flex-1 flex items-center justify-center px-4 py-16">
+      <main className="relative flex-1 flex items-center justify-center px-4 py-16">
         {verifyCard}
       </main>
     </div>
