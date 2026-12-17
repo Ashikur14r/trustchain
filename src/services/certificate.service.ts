@@ -8,6 +8,13 @@ import {
   type TrustIntelligenceReport,
 } from './trust-intelligence.service';
 
+export function maskHardwareId(value: string | null | undefined): string | null {
+  if (!value) return null;
+  const trimmed = value.trim();
+  if (trimmed.length <= 4) return trimmed;
+  return `${'•'.repeat(Math.min(10, trimmed.length - 4))}${trimmed.slice(-4)}`;
+}
+
 export interface VerifiedCertificateResult {
   found: boolean;
   signatureValid: boolean;
@@ -40,7 +47,9 @@ export interface VerifiedCertificateResult {
       brand: string;
       model: string;
       serialNumber: string | null;
+      serialNumberMasked: string | null;
       imei: string | null;
+      imeiMasked: string | null;
       conditionDescription: string;
       agreedPriceCents: number;
       flagStatus: string;
@@ -185,7 +194,9 @@ export async function verifyCertificateByQuery(query: string): Promise<VerifiedC
             brand: tx.device.brand,
             model: tx.device.model,
             serialNumber: tx.device.serialNumber,
+            serialNumberMasked: maskHardwareId(tx.device.serialNumber),
             imei: tx.device.imei,
+            imeiMasked: maskHardwareId(tx.device.imei),
             conditionDescription: tx.device.conditionDescription,
             agreedPriceCents: tx.device.agreedPriceCents,
             flagStatus: tx.device.flagStatus,

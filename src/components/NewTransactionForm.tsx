@@ -2,7 +2,8 @@
 
 import React, { useState } from 'react';
 import { useRouter } from 'next/navigation';
-import { Plus, Trash2, UploadCloud, ShieldCheck } from 'lucide-react';
+import { Plus, Trash2, UploadCloud, ShieldCheck, Camera, AlertTriangle, CheckCircle2 } from 'lucide-react';
+import { inspectImageMetadata, type ExifForensicResult } from '@/lib/exif-check';
 
 interface AccessoryRow {
   name: string;
@@ -24,8 +25,17 @@ export function NewTransactionForm() {
     { name: '', condition: 'Good' },
   ]);
   const [files, setFiles] = useState<File[]>([]);
+  const [exifReports, setExifReports] = useState<ExifForensicResult[]>([]);
   const [error, setError] = useState<string | null>(null);
   const [loading, setLoading] = useState(false);
+
+  async function handleAddFiles(selected: File[]) {
+    if (selected.length === 0) return;
+    const merged = [...files, ...selected].slice(0, 6);
+    setFiles(merged);
+    const reports = await Promise.all(merged.map((f) => inspectImageMetadata(f)));
+    setExifReports(reports);
+  }
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault();
@@ -274,25 +284,80 @@ export function NewTransactionForm() {
       <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-3 transition-colors">
         <h2 className="text-base font-bold text-slate-900 dark:text-white flex items-center gap-2">
           <UploadCloud className="w-5 h-5 text-indigo-600 dark:text-indigo-400" />
-          4. Cryptographic Evidence Files (SHA-256)
+          4. Cryptographic Evidence Files (SHA-256 + EXIF Check)
         </h2>
         <p className="text-xs text-slate-500 dark:text-slate-400">
-          Attach up to 6 JPEG, PNG, WebP, or PDF files (max 10 MB each). Magic bytes are verified server-side and SHA-256 hashes are permanently bound into the provenance chain.
+          Attach up to 6 original JPEG, PNG, WebP, or PDF files (max 10 MB each). For Genesis registrations, include your original retail receipt + a photo of the device&apos;s <span className="font-mono">*#06#</span> IMEI screen. Magic bytes and EXIF metadata are checked automatically.
         </p>
-        <input
-          type="file"
-          multiple
-          accept=".jpg,.jpeg,.png,.webp,.pdf"
-          onChange={(e) => setFiles(Array.from(e.target.files || []))}
-          className="block w-full text-sm text-slate-600 dark:text-slate-300 file:mr-4 file:py-2 file:px-4 file:rounded-xl file:border-0 file:text-xs file:font-semibold file:bg-indigo-50 file:text-indigo-700 hover:file:bg-indigo-100 dark:file:bg-indigo-500/15 dark:file:text-indigo-300 dark:hover:file:bg-indigo-500/25 file:cursor-pointer"
-        />
+        <div className="flex flex-wrap items-center gap-2.5 pt-1">
+          <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-indigo-600 hover:bg-indigo-700 dark:bg-indigo-500 dark:hover:bg-indigo-400 text-xs font-semibold text-white cursor-pointer transition">
+            <Camera className="w-3.5 h-3.5" />
+            Snap with Rear Camera
+            <input
+              type="file"
+              accept="image/*"
+              capture="environment"
+              className="hidden"
+              onChange={(e) => void handleAddFiles(Array.from(e.target.files || []))}
+            />
+          </label>
+          <label className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl border border-slate-300 dark:border-slate-700 bg-white dark:bg-slate-950 hover:bg-slate-50 dark:hover:bg-slate-800 text-xs font-semibold text-slate-700 dark:text-slate-200 cursor-pointer transition">
+            <UploadCloud className="w-3.5 h-3.5" />
+            Upload Files / Receipts
+            <input
+              type="file"
+              multiple
+              accept=".jpg,.jpeg,.png,.webp,.pdf"
+              className="hidden"
+              onChange={(e) => void handleAddFiles(Array.from(e.target.files || []))}
+            />
+          </label>
+        </div>
         {files.length > 0 && (
-          <ul className="text-xs text-slate-600 dark:text-slate-300 space-y-1 pt-2">
-            {files.map((f, idx) => (
-              <li key={idx}>
-                • {f.name} ({Math.round(f.size / 1024)} KB)
-              </li>
-            ))}
+          <ul className="space-y-2 pt-2">
+            {files.map((f, idx) => {
+              const report = exifReports[idx];
+              return (
+                <li
+                  key={`${f.name}-${idx}`}
+                  className="rounded-xl border border-slate-200 dark:border-slate-800 bg-slate-50 dark:bg-slate-950 px-3 py-2 text-xs space-y-1"
+                >
+                  <div className="flex items-center justify-between gap-2">
+                    <span className="font-semibold text-slate-800 dark:text-slate-200 truncate">
+                      {f.name} ({Math.round(f.size / 1024)} KB)
+                    </span>
+                    <button
+                      type="button"
+                      onClick={() => {
+                        setFiles(files.filter((_, i) => i !== idx));
+                        setExifReports(exifReports.filter((_, i) => i !== idx));
+                      }}
+                      className="text-slate-400 hover:text-rose-500 cursor-pointer"
+                    >
+                      <Trash2 className="w-3.5 h-3.5" />
+                    </button>
+                  </div>
+                  {report && (
+                    <div
+                      className={`flex items-start gap-1.5 text-[11px] ${
+                        report.status === 'edited'
+                          ? 'text-rose-600 dark:text-rose-400'
+                          : report.status === 'stripped'
+                            ? 'text-amber-700 dark:text-amber-400'
+                            : 'text-emerald-700 dark:text-emerald-400'
+                      }`}
+                    >
+                      {report.status === 'clean' ? (
+                        <CheckCircle2 className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      ) : (
+                        <AlertTriangle className="w-3.5 h-3.5 shrink-0 mt-0.5" />
+                      )}
+                      <span>{report.message}</span>
+                    </div>
+                  )}
+                </li>
+              );
+            })}
           </ul>
         )}
       </div>

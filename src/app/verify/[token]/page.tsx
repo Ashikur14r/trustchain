@@ -9,8 +9,11 @@ import {
   Laptop,
   Users,
   FileText,
+  Lock,
+  Smartphone,
 } from 'lucide-react';
 import { getCurrentUser } from '@/lib/auth';
+import { getAppUrl } from '@/lib/env';
 import { verifyCertificateByQuery } from '@/services/certificate.service';
 import { AppShell } from '@/components/AppShell';
 import { CopyButton } from '@/components/CopyButton';
@@ -32,6 +35,13 @@ export default async function VerifyResultPage({
     getCurrentUser(),
     verifyCertificateByQuery(decoded),
   ]);
+  const officialHost = (() => {
+    try {
+      return new URL(getAppUrl()).host;
+    } catch {
+      return getAppUrl();
+    }
+  })();
 
   const content = (
     <div className="max-w-4xl mx-auto space-y-6">
@@ -76,6 +86,20 @@ export default async function VerifyResultPage({
         </div>
       ) : (
         <>
+          {/* Official Domain Anti-Phishing Strip */}
+          <div className="rounded-xl bg-emerald-50/70 dark:bg-emerald-500/10 border border-emerald-200 dark:border-emerald-500/30 px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div className="flex items-center gap-2 text-emerald-800 dark:text-emerald-300 font-medium">
+              <Lock className="w-3.5 h-3.5 shrink-0" />
+              <span>
+                Official TrustChain Registry:{' '}
+                <strong className="font-mono">{officialHost}</strong>
+              </span>
+            </div>
+            <span className="text-[11px] text-emerald-700/80 dark:text-emerald-400/80">
+              Confirm your browser URL matches before trusting this QR code.
+            </span>
+          </div>
+
           {/* Critical Stolen / Revoked Alert Banner */}
           {(result.provenance?.isStolenOrBlocked ||
             result.certificate.status === 'REVOKED') && (
@@ -269,15 +293,26 @@ export default async function VerifyResultPage({
                       <div>
                         <span className="text-slate-500 dark:text-slate-400">S/N: </span>
                         <span className="font-semibold text-slate-900 dark:text-white">
-                          {result.transaction.device.serialNumber || 'Not specified'}
+                          {(user
+                            ? result.transaction.device.serialNumber
+                            : result.transaction.device.serialNumberMasked) || 'Not specified'}
                         </span>
                       </div>
                       <div>
                         <span className="text-slate-500 dark:text-slate-400">IMEI: </span>
                         <span className="font-semibold text-slate-900 dark:text-white">
-                          {result.transaction.device.imei || 'Not applicable'}
+                          {(user
+                            ? result.transaction.device.imei
+                            : result.transaction.device.imeiMasked) || 'Not applicable'}
                         </span>
                       </div>
+                      {!user &&
+                        (result.transaction.device.serialNumber ||
+                          result.transaction.device.imei) && (
+                          <div className="font-sans text-[11px] text-slate-500 dark:text-slate-400 pt-1">
+                            Masked to last 4 digits publicly to prevent scraping. Sign in or view seller&apos;s certificate for full ID.
+                          </div>
+                        )}
                     </div>
                   </div>
                 </div>
@@ -353,6 +388,37 @@ export default async function VerifyResultPage({
                 </div>
               )}
             </div>
+          </div>
+
+          {/* Buyer In-Person Handover Cross-Check Guide */}
+          <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-5 space-y-3 transition-colors">
+            <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
+              <Smartphone className="w-4 h-4 text-emerald-600 dark:text-emerald-400" />
+              Buying This Device In Person? 3-Step Anti-Swap Check
+            </h2>
+            <ol className="grid grid-cols-1 md:grid-cols-3 gap-3 text-xs text-slate-600 dark:text-slate-300">
+              <li className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <strong className="text-slate-900 dark:text-white block mb-0.5">
+                  1. Dial <span className="font-mono text-emerald-600 dark:text-emerald-400">*#06#</span>
+                </strong>
+                Match the on-screen IMEI against the last 4 digits here, the seller&apos;s certificate, and the physical SIM tray.
+              </li>
+              <li className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <strong className="text-slate-900 dark:text-white block mb-0.5">
+                  2. Verify Activation Lock
+                </strong>
+                Confirm Find My / iCloud / Google FRP is signed out and factory reset completes cleanly.
+              </li>
+              <li className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3">
+                <strong className="text-slate-900 dark:text-white block mb-0.5">
+                  3. Confirm Inside TrustChain
+                </strong>
+                Only complete the handover once the seller initiates the transfer to your account — you can still open a dispute if hidden defects appear.
+              </li>
+            </ol>
+            <p className="text-[11px] text-slate-500 dark:text-slate-400">
+              Architecture: Cryptographically verifiable (append-only SHA-256 hash chain + HMAC-SHA256 seal), centrally hosted with offline Proof JSON export.
+            </p>
           </div>
 
           {/* Ownership History Timeline */}

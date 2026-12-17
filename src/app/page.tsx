@@ -324,19 +324,19 @@ export default async function HomePage() {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-5">
             {[
               {
-                step: 'STEP 01',
+                step: 'SELLER · STEP 01',
                 title: 'Seal Hardware & Evidence',
-                desc: 'Seller logs Serial/IMEI, condition notes, accessories, and photos. Magic bytes are checked and SHA-256 hashes bind into the chain.',
+                desc: 'Seller logs Serial/IMEI, condition notes, accessories, and original photos (checked for magic bytes + EXIF tags). SHA-256 hashes bind into the chain.',
               },
               {
-                step: 'STEP 02',
-                title: 'Dual-Party Handshake',
-                desc: 'Buyer inspects the AI Trust Score, provenance history, and evidence vault, then confirms to mint an HMAC-SHA256 certificate.',
+                step: 'BUYER · STEP 02',
+                title: 'Dial *#06# & Dual-Party Handshake',
+                desc: 'Buyer inspects the transparent AI Trust Score, dials *#06# to cross-check IMEI against the device & SIM tray, and signs the physical handover checklist.',
               },
               {
-                step: 'STEP 03',
-                title: 'Scan QR or Verify Anywhere',
-                desc: 'Any future buyer scans the printable certificate QR to confirm authenticity, run local file checks, and verify clean stolen status.',
+                step: 'ANYONE · STEP 03',
+                title: 'Verify QR or Export Offline Proof',
+                desc: 'Future buyers scan the QR code, verify receipts locally via mobile camera or Web Crypto, or download the Proof JSON for independent verification.',
               },
             ].map((item) => (
               <div

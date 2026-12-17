@@ -231,7 +231,7 @@ export function TransactionActions({
                       className="mt-0.5 rounded accent-emerald-600"
                     />
                     <span>
-                      I physically matched the <strong>Serial Number / IMEI</strong> on the device hardware to this transfer record.
+                      I dialed <strong className="font-mono">*#06#</strong> on the device and verified the on-screen <strong>Serial Number / IMEI</strong> matches this record and the SIM tray (prevents logic-board swaps).
                     </span>
                   </label>
                   <label className="flex items-start gap-2.5 cursor-pointer">

@@ -19,7 +19,30 @@ export async function GET(
     const { token } = await context.params;
     const result = await verifyCertificateByQuery(decodeURIComponent(token));
 
-    return NextResponse.json(result, {
+    // Redact full serial/IMEI in unauthenticated public API responses to prevent scraping
+    const publicResult =
+      result.found && result.transaction?.device
+        ? {
+            ...result,
+            transaction: {
+              ...result.transaction,
+              device: {
+                ...result.transaction.device,
+                serialNumber: result.transaction.device.serialNumberMasked,
+                imei: result.transaction.device.imeiMasked,
+              },
+            },
+            provenance: result.provenance
+              ? {
+                  ...result.provenance,
+                  serialNumber: result.transaction.device.serialNumberMasked,
+                  imei: result.transaction.device.imeiMasked,
+                }
+              : null,
+          }
+        : result;
+
+    return NextResponse.json(publicResult, {
       status: result.found ? 200 : 404,
       headers: { 'Cache-Control': 'no-store' },
     });
