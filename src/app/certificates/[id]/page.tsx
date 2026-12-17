@@ -9,8 +9,10 @@ import { getDeviceProvenance } from '@/services/provenance.service';
 import { AppShell } from '@/components/AppShell';
 import { PrintButton } from '@/components/PrintButton';
 import { CopyButton } from '@/components/CopyButton';
+import { ProofExportActions, type CryptographicProofBundle } from '@/components/ProofExportActions';
 import { CertificateStatusBadge, formatMoney } from '@/components/StatusBadge';
 import { OwnershipTimeline } from '@/components/OwnershipTimeline';
+import { evaluateTrustIntelligence } from '@/services/trust-intelligence.service';
 
 export default async function CertificateShowPage({
   params,
@@ -47,6 +49,61 @@ export default async function CertificateShowPage({
       )
     : null;
 
+  const trustReport = evaluateTrustIntelligence({
+    transactionStatus: cert.transaction.status,
+    certificateStatus: cert.status,
+    signatureValid: true,
+    serialNumber: cert.transaction.device?.serialNumber,
+    imei: cert.transaction.device?.imei,
+    conditionDescription: cert.transaction.device?.conditionDescription,
+    agreedPriceCents: cert.transaction.device?.agreedPriceCents,
+    evidenceCount: cert.transaction.device?.evidence.length ?? 0,
+    deviceFlagStatus: cert.transaction.device?.flagStatus,
+    provenance,
+  });
+
+  const proofBundle: CryptographicProofBundle = {
+    schema: 'trustchain.proof.v1',
+    exportedAt: new Date().toISOString(),
+    architectureNote:
+      'Append-only SHA-256 hash chain + HMAC-SHA256 certificate attestation. Independently verify evidence files offline using sha256sum or browser Web Crypto.',
+    certificate: {
+      certificateNumber: cert.certificateNumber,
+      status: cert.status,
+      issuedAt: cert.issuedAt.toISOString(),
+      payloadHash: cert.payloadHash,
+      hmacSignature: cert.signature,
+      verifyUrl,
+    },
+    transaction: {
+      transactionCode: cert.transaction.transactionCode,
+      status: cert.transaction.status,
+      chainHash: cert.transaction.chainHash,
+      previousChainHash: cert.transaction.previousChainHash,
+    },
+    hardware: cert.transaction.device
+      ? {
+          brand: cert.transaction.device.brand,
+          model: cert.transaction.device.model,
+          deviceType: cert.transaction.device.deviceType,
+          serialNumber: cert.transaction.device.serialNumber,
+          imei: cert.transaction.device.imei,
+          flagStatus: cert.transaction.device.flagStatus,
+        }
+      : null,
+    evidenceHashes:
+      cert.transaction.device?.evidence.map((e) => ({
+        fileName: e.fileName,
+        evidenceType: e.evidenceType,
+        sha256: e.fileHash,
+      })) ?? [],
+    trustScore: {
+      score: trustReport.score,
+      grade: trustReport.grade,
+      riskLevel: trustReport.riskLevel,
+    },
+  };
+
   return (
     <AppShell user={user}>
       <div className="max-w-4xl mx-auto space-y-6">
@@ -59,7 +116,7 @@ export default async function CertificateShowPage({
             <ArrowLeft className="w-4 h-4" /> Back to Certificates
           </Link>
           <div className="flex flex-wrap items-center gap-2">
-            <CopyButton value={verifyUrl} label="Copy Verify Link" className="px-3 py-2 text-xs rounded-xl" />
+            <ProofExportActions bundle={proofBundle} />
             <Link
               href={`/verify/${encodeURIComponent(cert.verificationToken)}`}
               target="_blank"

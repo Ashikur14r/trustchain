@@ -42,6 +42,11 @@ export function TransactionActions({
   >(null);
   const [notes, setNotes] = useState('');
   const [disputeType, setDisputeType] = useState<'DISPUTED' | 'TAMPERED'>('DISPUTED');
+  const [attestSerial, setAttestSerial] = useState(false);
+  const [attestCondition, setAttestCondition] = useState(false);
+  const [attestUnlocked, setAttestUnlocked] = useState(false);
+
+  const allAttested = attestSerial && attestCondition && attestUnlocked;
 
   async function submitAction(url: string, method: string, body: Record<string, unknown>) {
     setBusy(true);
@@ -59,6 +64,9 @@ export function TransactionActions({
       }
       setModal(null);
       setNotes('');
+      setAttestSerial(false);
+      setAttestCondition(false);
+      setAttestUnlocked(false);
       router.refresh();
     } finally {
       setBusy(false);
@@ -208,16 +216,53 @@ export function TransactionActions({
             {modal === 'confirm' && (
               <>
                 <h3 className="text-lg font-bold text-slate-900 dark:text-white">
-                  Confirm Device Transfer
+                  Confirm Physical Handover &amp; Seal
                 </h3>
                 <p className="text-xs text-slate-600 dark:text-slate-300">
-                  Confirming locks this record into the SHA-256 provenance chain and issues an HMAC-signed digital certificate.
+                  To close the physical-digital gap, confirm you have physically inspected the hardware before minting the HMAC-SHA256 ownership certificate.
                 </p>
+
+                <div className="rounded-xl bg-slate-50 dark:bg-slate-950 border border-slate-200 dark:border-slate-800 p-3.5 space-y-2.5 text-xs text-slate-700 dark:text-slate-200">
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={attestSerial}
+                      onChange={(e) => setAttestSerial(e.target.checked)}
+                      className="mt-0.5 rounded accent-emerald-600"
+                    />
+                    <span>
+                      I physically matched the <strong>Serial Number / IMEI</strong> on the device hardware to this transfer record.
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={attestCondition}
+                      onChange={(e) => setAttestCondition(e.target.checked)}
+                      className="mt-0.5 rounded accent-emerald-600"
+                    />
+                    <span>
+                      I inspected the physical condition, accessories, and core functionality in person.
+                    </span>
+                  </label>
+                  <label className="flex items-start gap-2.5 cursor-pointer">
+                    <input
+                      type="checkbox"
+                      checked={attestUnlocked}
+                      onChange={(e) => setAttestUnlocked(e.target.checked)}
+                      className="mt-0.5 rounded accent-emerald-600"
+                    />
+                    <span>
+                      I confirmed <strong>Find My / iCloud / FRP activation lock</strong> is removed and the device is clean.
+                    </span>
+                  </label>
+                </div>
+
                 <textarea
-                  rows={3}
+                  rows={2}
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
-                  placeholder="Optional buyer inspection notes (e.g. IMEI & battery health verified)…"
+                  placeholder="Optional buyer inspection notes (e.g. battery 98%, original box verified)…"
                   className={modalInputCls}
                 />
                 <div className="flex justify-end gap-2">
@@ -225,13 +270,18 @@ export function TransactionActions({
                     Back
                   </button>
                   <button
-                    disabled={busy}
-                    onClick={() =>
-                      submitAction(`/api/transactions/${transactionId}/confirm`, 'POST', {
-                        buyerNotes: notes,
-                      })
-                    }
-                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white text-xs font-semibold transition cursor-pointer"
+                    disabled={busy || !allAttested}
+                    onClick={() => {
+                      const attestationTag =
+                        '[Physical Handover Attested: Serial/IMEI matched · Condition inspected · Activation lock cleared]';
+                      const combinedNotes = notes.trim()
+                        ? `${attestationTag} ${notes.trim()}`
+                        : attestationTag;
+                      return submitAction(`/api/transactions/${transactionId}/confirm`, 'POST', {
+                        buyerNotes: combinedNotes,
+                      });
+                    }}
+                    className="px-4 py-2 rounded-xl bg-emerald-600 hover:bg-emerald-700 dark:bg-emerald-500 dark:hover:bg-emerald-400 text-white text-xs font-semibold transition cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed"
                   >
                     {busy ? 'Confirming…' : 'Confirm & Issue Certificate'}
                   </button>

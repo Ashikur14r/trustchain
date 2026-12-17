@@ -14,6 +14,7 @@ import { getCurrentUser } from '@/lib/auth';
 import { verifyCertificateByQuery } from '@/services/certificate.service';
 import { AppShell } from '@/components/AppShell';
 import { CopyButton } from '@/components/CopyButton';
+import { ProofExportActions } from '@/components/ProofExportActions';
 import { OwnershipTimeline } from '@/components/OwnershipTimeline';
 import { EvidenceDropVerifier } from '@/components/EvidenceDropVerifier';
 import { TrustScoreCard } from '@/components/TrustScoreCard';
@@ -162,7 +163,54 @@ export default async function VerifyResultPage({
                   </p>
                 </div>
               </div>
-              <CertificateStatusBadge status={result.certificate.status} />
+                  <div className="flex flex-wrap items-center gap-2">
+                    <ProofExportActions
+                      bundle={{
+                        schema: 'trustchain.proof.v1',
+                        exportedAt: new Date().toISOString(),
+                        architectureNote:
+                          'Append-only SHA-256 hash chain + HMAC-SHA256 certificate attestation. Independently verify evidence files offline using sha256sum or browser Web Crypto.',
+                        certificate: {
+                          certificateNumber: result.certificate.certificateNumber,
+                          status: result.certificate.status,
+                          issuedAt: new Date(result.certificate.issuedAt).toISOString(),
+                          payloadHash: result.certificate.payloadHash,
+                          hmacSignature: result.certificate.signature,
+                          verifyUrl: result.certificate.verifyUrl,
+                        },
+                        transaction: {
+                          transactionCode: result.transaction.transactionCode,
+                          status: result.transaction.status,
+                          chainHash: result.transaction.chainHash,
+                          previousChainHash: result.transaction.previousChainHash,
+                        },
+                        hardware: result.transaction.device
+                          ? {
+                              brand: result.transaction.device.brand,
+                              model: result.transaction.device.model,
+                              deviceType: result.transaction.device.deviceType,
+                              serialNumber: result.transaction.device.serialNumber,
+                              imei: result.transaction.device.imei,
+                              flagStatus: result.transaction.device.flagStatus,
+                            }
+                          : null,
+                        evidenceHashes:
+                          result.transaction.device?.evidence.map((e) => ({
+                            fileName: e.fileName,
+                            evidenceType: e.evidenceType,
+                            sha256: e.fileHash,
+                          })) ?? [],
+                        trustScore: result.trustIntelligence
+                          ? {
+                              score: result.trustIntelligence.score,
+                              grade: result.trustIntelligence.grade,
+                              riskLevel: result.trustIntelligence.riskLevel,
+                            }
+                          : undefined,
+                      }}
+                    />
+                    <CertificateStatusBadge status={result.certificate.status} />
+                  </div>
             </div>
 
             <div className="p-6 space-y-6">
