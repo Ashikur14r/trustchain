@@ -8,6 +8,7 @@ import { getLatestDemoCertificateToken } from '@/services/demo.service';
 import { AppShell } from '@/components/AppShell';
 import { DemoLaunchButton } from '@/components/DemoLaunchButton';
 import { ThemeToggle } from '@/components/ThemeToggle';
+import { OfflineProofVerifier } from '@/components/OfflineProofVerifier';
 
 export default async function VerifySearchPage({
   searchParams,
@@ -83,7 +84,10 @@ export default async function VerifySearchPage({
   if (user) {
     return (
       <AppShell user={user}>
-        <div className="flex justify-center py-6">{verifyCard}</div>
+        <div className="flex flex-col items-center gap-5 py-6">
+          {verifyCard}
+          <OfflineProofVerifier />
+        </div>
       </AppShell>
     );
   }
@@ -115,8 +119,9 @@ export default async function VerifySearchPage({
         </div>
       </header>
 
-      <main className="relative flex-1 flex items-center justify-center px-4 py-16">
+      <main className="relative flex-1 flex flex-col items-center justify-center gap-5 px-4 py-12">
         {verifyCard}
+        <OfflineProofVerifier />
       </main>
     </div>
   );

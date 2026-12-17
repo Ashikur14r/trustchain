@@ -295,6 +295,16 @@ export function SecuritySettings({ user }: SecuritySettingsProps) {
           Update Password &amp; Revoke Other Sessions
         </button>
       </form>
+
+      {/* Privacy & GDPR Architecture */}
+      <div className="rounded-2xl bg-white dark:bg-slate-900 border border-slate-200 dark:border-slate-800 p-6 space-y-2 transition-colors">
+        <h2 className="text-base font-bold text-slate-900 dark:text-white">
+          Privacy &amp; GDPR Chain Compatibility
+        </h2>
+        <p className="text-xs text-slate-600 dark:text-slate-400 leading-relaxed">
+          TrustChain decouples personal data from cryptographic provenance: SHA-256 chain hashes bind opaque internal account IDs rather than your name or email. Public verification pages mask emails and hardware IDs (last 4 digits only), and personal profile fields can be anonymized to honor GDPR / CCPA deletion requests without breaking historical hardware hash chains.
+        </p>
+      </div>
     </div>
   );
 }

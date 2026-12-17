@@ -204,7 +204,7 @@ export function AppShell({ user, children }: AppShellProps) {
       )}
 
       {/* Main Content */}
-      <main className="flex-1 lg:pl-64 pt-14 lg:pt-0">
+      <main className="flex-1 min-w-0 w-full lg:pl-64 pt-14 lg:pt-0">
         {isDemo && (
           <div className="no-print bg-emerald-50 text-emerald-950 border-b border-emerald-200 dark:bg-emerald-950/80 dark:text-emerald-50 dark:border-emerald-800/70 transition-colors">
             <div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-2.5 flex flex-wrap items-center justify-between gap-3">
@@ -217,7 +217,7 @@ export function AppShell({ user, children }: AppShellProps) {
                   Signed in as <strong>{user.name}</strong>. Switch accounts to test both sides of a transfer:
                 </span>
               </div>
-              <div className="flex items-center gap-1.5">
+              <div className="flex flex-wrap items-center gap-1.5">
                 {DEMO_PERSONAS.map((p) => {
                   const isCurrent = user.email.toLowerCase() === p.email;
                   return (

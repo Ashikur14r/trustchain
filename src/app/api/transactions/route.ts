@@ -1,7 +1,8 @@
 import { NextResponse } from 'next/server';
 import { assertSameOrigin, getCurrentUser } from '@/lib/auth';
 import { extractRequestContext } from '@/lib/audit';
-import { jsonError } from '@/lib/http';
+import { getClientIp, jsonError } from '@/lib/http';
+import { checkRateLimit } from '@/lib/rate-limit';
 import { prisma } from '@/lib/prisma';
 import { createTransactionSchema, MAX_EVIDENCE_FILES } from '@/lib/schemas';
 import {
@@ -13,6 +14,14 @@ export async function GET(request: Request) {
   try {
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const rl = checkRateLimit(`tx-create:${user.id}:${getClientIp(request)}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many transfer creation requests. Please wait a moment before creating another.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+      );
+    }
 
     const { searchParams } = new URL(request.url);
     const role = searchParams.get('role');
@@ -71,6 +80,14 @@ export async function POST(request: Request) {
     }
     const user = await getCurrentUser();
     if (!user) return NextResponse.json({ error: 'Unauthorized' }, { status: 401 });
+
+    const rl = checkRateLimit(`tx-create:${user.id}:${getClientIp(request)}`, 15, 60_000);
+    if (!rl.allowed) {
+      return NextResponse.json(
+        { error: 'Too many transfer creation requests. Please wait a moment before creating another.' },
+        { status: 429, headers: { 'Retry-After': String(rl.retryAfterSeconds) } }
+      );
+    }
 
     const contentType = request.headers.get('content-type') || '';
     let payload: Record<string, unknown>;

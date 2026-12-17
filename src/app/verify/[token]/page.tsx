@@ -351,38 +351,44 @@ export default async function VerifyResultPage({
               </div>
 
               {/* Evidence Manifest + Zero-Upload Local Verifier */}
-              {result.transaction.device && result.transaction.device.evidence.length > 0 && (
+              {result.transaction.device && (
                 <div className="space-y-4">
                   <h2 className="text-sm font-bold text-slate-900 dark:text-white flex items-center gap-2">
                     <FileText className="w-4 h-4 text-indigo-600 dark:text-indigo-400" />
                     Cryptographic Evidence Manifest (SHA-256)
                   </h2>
-                  <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
-                    <table className="w-full text-left text-xs">
-                      <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
-                        <tr>
-                          <th className="px-4 py-2.5 font-semibold">File</th>
-                          <th className="px-4 py-2.5 font-semibold">Type</th>
-                          <th className="px-4 py-2.5 font-semibold">SHA-256 Fingerprint</th>
-                        </tr>
-                      </thead>
-                      <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
-                        {result.transaction.device.evidence.map((ev) => (
-                          <tr key={ev.id}>
-                            <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">
-                              {ev.fileName}
-                            </td>
-                            <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
-                              {ev.evidenceType}
-                            </td>
-                            <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
-                              {ev.fileHash}
-                            </td>
+                  {result.transaction.device.evidence.length > 0 ? (
+                    <div className="overflow-x-auto rounded-xl border border-slate-200 dark:border-slate-800">
+                      <table className="w-full text-left text-xs">
+                        <thead className="bg-slate-50 dark:bg-slate-800/60 text-slate-600 dark:text-slate-300 border-b border-slate-200 dark:border-slate-800">
+                          <tr>
+                            <th className="px-4 py-2.5 font-semibold">File</th>
+                            <th className="px-4 py-2.5 font-semibold">Type</th>
+                            <th className="px-4 py-2.5 font-semibold">SHA-256 Fingerprint</th>
                           </tr>
-                        ))}
-                      </tbody>
-                    </table>
-                  </div>
+                        </thead>
+                        <tbody className="divide-y divide-slate-200 dark:divide-slate-800">
+                          {result.transaction.device.evidence.map((ev) => (
+                            <tr key={ev.id}>
+                              <td className="px-4 py-2.5 font-medium text-slate-900 dark:text-white">
+                                {ev.fileName}
+                              </td>
+                              <td className="px-4 py-2.5 text-slate-600 dark:text-slate-300">
+                                {ev.evidenceType}
+                              </td>
+                              <td className="px-4 py-2.5 font-mono text-[11px] text-slate-500 dark:text-slate-400 break-all">
+                                {ev.fileHash}
+                              </td>
+                            </tr>
+                          ))}
+                        </tbody>
+                      </table>
+                    </div>
+                  ) : (
+                    <p className="text-xs text-slate-500 dark:text-slate-400">
+                      No seller evidence files were attached to this transfer — you can still use the local verifier below to compute SHA-256 &amp; inspect EXIF metadata on any receipt or photo.
+                    </p>
+                  )}
 
                   <EvidenceDropVerifier evidence={result.transaction.device.evidence} />
                 </div>

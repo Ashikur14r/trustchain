@@ -170,8 +170,9 @@ export function evaluateTrustIntelligence(
     score += 10;
     signals.push({
       code: 'DUAL_HW_ID_VERIFIED',
-      label: 'Serial + Luhn-Valid IMEI Bound',
-      detail: 'Both Serial Number and a GSMA Luhn-valid 15-digit IMEI are cryptographically bound.',
+      label: 'Serial + Luhn-Valid IMEI Format Bound',
+      detail:
+        'Both Serial Number and a mathematically valid 15-digit IMEI (Luhn checksum) are bound. Always cross-check carrier blacklist & dial *#06# on device.',
       status: 'positive',
       impact: 10,
     });
